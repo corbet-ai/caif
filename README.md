@@ -16,3 +16,9 @@ filtered to one lowercase kind tag (for example `embedding`). Without `--json`
 it prints a plain-text table; with `--json` it prints pretty JSON. The global
 `--farm <PATH>` option selects a different catalog file (default `farm.toml`
 beside the working directory).
+
+## Checks and releases
+
+The checks in `.ci/ccid.toml` (`fmt`, `clippy`, `test`) run in CI on every
+push. A release publishes the static musl `caif` binary declared in
+`.ci/release.toml`; the release tag is cut by the lead after landing.

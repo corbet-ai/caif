@@ -1,0 +1,39 @@
+schema = 1
+project = "caif"
+
+[render]
+render_schema = 2
+
+# Formatting, Clippy with warnings denied, and the full test suite, on linux only.
+[checks.fmt]
+kind = "cargo"
+workspace = true
+actions = ["fmt"]
+
+[checks.clippy]
+kind = "cargo"
+workspace = true
+actions = ["clippy"]
+
+[checks.test]
+kind = "cargo"
+workspace = true
+actions = ["test"]
+
+[jobs.verify]
+scheduler = "forgejo"
+runs_on = "linux"
+checks = ["fmt", "clippy", "test"]
+workflow = "ci"
+command = ["ccid:run-declared-checks"]
+
+# The release of caif is cut by cidr's release flow (.ci/release.toml; forge release only, no registry):
+# one static x86_64 Linux binary, caif (one [[program]]), built only when a release is dispatched; promotion adds SHA256SUMS.
+# The tag is caif-v<version>. The release build is not part of verify: it runs only in the release flow.
+[checks.caif-release-build]
+kind = "commands"
+commands = [["bash", ".ci/caif-release-build.sh"]]
+# never cached: a cached check sees only its declared environment, and the release run hands over CIDR_RELEASE_*
+cache = false
+
+[publish]
