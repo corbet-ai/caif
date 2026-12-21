@@ -1,0 +1,1501 @@
+# Free AI Model Allowances (the farm)
+# Collected on 2026-12-20 from:
+# - https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md
+# - https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/README.md
+# - https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/README.md
+#   (and FreeLLMAPI's provider registry and public catalog snapshot)
+
+[[allowance]]
+vendor = "Aion Labs"
+url = "https://www.aionlabs.ai"
+what = "aion-labs/aion-2.0, aion-labs/aion-rp-llama-3.1-8b, aion-labs/aion-3.0, aion-labs/aion-3.0-mini"
+limits = "15 RPM, 20,000 tokens/day; payment card verification required (never charged)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Cohere"
+url = "https://dashboard.cohere.com/api-keys"
+what = "Command A+ (218B), Command A (111B), Command R+, Command R, Command R7B, Command A Reasoning, Command A Translate, Command A Vision, Command R7B Arabic, Aya Expanse 32B, Aya Vision 32B, embed-v4.0/v3.0/v5.0-fast, cohere-transcribe"
+limits = "20 RPM, 1,000 API calls/month; no credit card; non-commercial use only"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image", "embedding", "speech"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Google Gemini"
+url = "https://aistudio.google.com/app/apikey"
+what = "Gemini 3.8 Flash, Gemini 3.6 Flash, Gemini 3.5 Flash, Gemini 3.5 Flash-Lite, Gemini 2.5 Flash-Lite, Gemma 4 31B, Gemma 4 26B A4B, gemini-embedding-001, gemini-embedding-2, gemini-3.5-transcribe"
+limits = "Per model and per project in AI Studio (no published free-tier table in docs; FreeLLMAPI lists ~10 RPM / 20 RPD / 250K TPM for Flash, 100 RPM / 1K RPD for embeddings); resets midnight Pacific; no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "yes"
+kinds = ["text", "image", "speech", "video", "embedding", "decision"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Google Gemini"
+url = "https://aistudio.google.com/app/apikey"
+what = "Gemini 3.1 Flash-Lite (deprecated, replaced by Gemini 3.5 Flash-Lite)"
+limits = "Per model and per project in AI Studio; resets midnight Pacific; no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = "2027-05-07"
+trains_on_prompts = "yes"
+kinds = ["text", "image", "speech", "video"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Z AI (Zhipu AI)"
+url = "https://z.ai/manage-apikey/apikey-list"
+what = "GLM-4.7-Flash, GLM-4.5-Flash (retirement announced), GLM-4.6V-Flash"
+limits = "1 concurrent request; no credit card (FreeLLMAPI catalog also lists 1,000,000 TPD)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "AxForge"
+url = "https://axforge.ai/pricing/"
+what = "qwen3.8-27b, qwen3.8-flash-next, glm-5.3-flash, mimo-v2.6-flash"
+limits = "3,000,000 tokens every 30 days (shared across models); card check required (nothing charged)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "no"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "CLōD"
+url = "https://clod.io/pricing"
+what = "clod/gemma-4-31b-it, clod/qwen3p5-9b, clod/trinity-mini"
+limits = "50 RPD, 200,000 TPD shared across free text models (max 8K input / 2K output tokens per request); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "no"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "CLōD"
+url = "https://clod.io/pricing"
+what = "Free video and image generation models (plus 5 lifetime premium images)"
+limits = "3 videos/day and 5 images/day, plus 5 premium images per lifetime; no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "no"
+kinds = ["image", "video"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Cloudflare Workers AI"
+url = "https://dash.cloudflare.com/profile/api-tokens"
+what = "60+ models including @cf/meta/llama-3.3-70b-instruct-fp8-fast, @cf/meta/llama-4-scout-17b-16e-instruct, @cf/openai/gpt-oss-120b, @cf/google/gemma-4-26b-a4b-it, @cf/zai-org/glm-4.7-flash, @cf/black-forest-labs/flux-1-schnell, @cf/baai/bge-m3, @cf/openai/whisper-large-v3-turbo, @cf/deepgram/aura-1"
+limits = "10,000 Neurons/day shared across all Workers AI usage (resets 00:00 UTC); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "no"
+kinds = ["text", "code", "image", "speech", "embedding", "decision"]
+source_url = "https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Gonka Broker"
+url = "https://gonkabroker.com/free-llm-api/"
+what = "MiniMaxAI/MiniMax-M2.7, deepseek-ai/DeepSeek-V4-Flash-0731, zai-org/GLM-5.3-Flash, BAAI/bge-m3 (rotating network catalog)"
+limits = "~1,000,000 tokens/month shared (~6M for BGE-M3); unused tokens do not roll over; no credit card; non-VoIP SMS verification required"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "embedding"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Groq"
+url = "https://console.groq.com/keys"
+what = "openai/gpt-oss-120b, openai/gpt-oss-20b, qwen/qwen3.8-27b, whisper-large-v3-turbo, whisper-large-v3, llama-prompt-guard-2"
+limits = "10 RPM, 100 RPD, 8,000 TPM, 200,000 TPD per mnfst (ClawLabsAI checked 2026-10-22 lists 30 RPM, 1,000 RPD, 8,000 TPM); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image", "speech"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Inpherio"
+url = "https://inpherio.co.uk/free-models"
+what = "gemma4:e4b, qwen3.5:2b, qwen3.5:0.8b, granite3.3:2b"
+limits = "8-15 requests/hour per model, 25 RPD and 20,000 TPD shared across free models, 1 concurrent request; no credit card; verified email + 2FA required"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Kilo Code"
+url = "https://kilo.ai/docs/gateway/authentication"
+what = "nvidia/nemotron-3-ultra-550b-a55b:free, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free, openrouter/free, nvidia/nemotron-3.5-lightning:free, kilo-auto/free, nvidia/nemotron-3.5-super-vl:free, stealth/glyph-cluster"
+limits = "200 requests/hour per IP; no credit card, no API key required"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "yes"
+kinds = ["text", "code", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "LLM7.io"
+url = "https://llm7.io"
+what = "gpt-oss:20b (anonymous turbo models; FreeLLMAPI also lists Llama 3.1 Turbo, Codestral, Ministral, GLM-4.6V-Flash)"
+limits = "Not published by LLM7 (FreeLLMAPI notes 100 requests/hour free; anonymous access works for turbo models)"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "ModelScope"
+url = "https://modelscope.cn/my/myaccesstoken"
+what = "Qwen/Qwen3.5-35B-A3B, Qwen/Qwen3.5-27B, Qwen/Qwen3.5-397B-A17B, Qwen/Qwen3-235B-A22B, Qwen/Qwen3-Coder-30B-A3B-Instruct + API-Inference LLM/MLLM models"
+limits = "Docs: 2,000 RPD total, <=500 RPD/model dynamic (FreeLLMAPI observes ~250 magic-grain credits/day ≈ 100-125 RPD); requires Alibaba Cloud China account binding + real-name verification"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "NVIDIA NIM"
+url = "https://build.nvidia.com/settings/api-keys"
+what = "nvidia/nemotron-3-ultra-550b-a55b, nvidia/nemotron-3.5-lightning-30b-a3b, nvidia/nemotron-3.5-embed-1b, nvidia/nemotron-3.5-embed-8b + 90+ catalog models"
+limits = "Rate-limited per model (FreeLLMAPI lists 40 RPM; official FAQ says varies by model and concurrency); requires free NVIDIA Developer Program membership; non-production use"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image", "video", "speech", "embedding"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "OpenRouter"
+url = "https://openrouter.ai/keys"
+what = "google/gemma-4-31b-it:free, google/gemma-4-26b-a4b-it:free, recursive/flint-v1.1:free (no-training :free chat models)"
+limits = "20 RPM, 50 RPD shared across all :free models per account (1,000 RPD after $10 in credits); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "no"
+kinds = ["text", "image", "video"]
+source_url = "https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "OpenRouter"
+url = "https://openrouter.ai/keys"
+what = "nvidia/nemotron-3-ultra-550b-a55b:free, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free, nvidia/nemotron-3.5-lightning:free, nvidia/nemotron-3.5-super-vl:free, liquid/lfm-3-1.7b:free"
+limits = "20 RPM, 50 RPD shared across all :free models per account (1,000 RPD after $10 in credits); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "yes"
+kinds = ["text", "image", "speech", "video"]
+source_url = "https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "OpenRouter"
+url = "https://openrouter.ai/keys"
+what = "z-ai/glm-5.3:free, prime-intellect/intellect-4:free, scaledown/toolcall-fast:free, scaledown/toolcall:free, ~z-ai/glm-latest:free, ~recursive/flint-latest:free, openrouter/free"
+limits = "20 RPM, 50 RPD shared across all :free models per account (1,000 RPD after $10 in credits); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "OpenRouter"
+url = "https://openrouter.ai/keys"
+what = "google/lyria-4, google/lyria-3-pro-preview, google/lyria-3-clip-preview (free non-chat music/audio models)"
+limits = "20 RPM, 50 RPD shared across all free models per account (1,000 RPD after $10 in credits); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "no"
+kinds = ["audio", "image"]
+source_url = "https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/data/models.json"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "OpenRouter"
+url = "https://openrouter.ai/keys"
+what = "nvidia/nemotron-3.5-embed-1b:free, nvidia/nemotron-3.5-embed-8b:free"
+limits = "50 RPD shared across zero-priced routes (no-purchase free quota)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "OVHcloud AI Endpoints"
+url = "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/catalog/"
+what = "20+ EU-hosted open models (Qwen3.5-397B-A17B, gpt-oss-120b, gpt-oss-20b, Meta-Llama-3_3-70B-Instruct, Qwen3.8-27B, Qwen3.6-27B, Qwen2.5-VL-72B-Instruct, Qwen3-Embedding-8B, bge-m3, whisper-large-v3-turbo, solaria-3)"
+limits = "2 RPM per IP per model (anonymous tier, no API key, no signup; ClawLabsAI notes frequent 429s in practice)"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image", "embedding", "speech"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Runcrate"
+url = "https://www.runcrate.ai/inference/free"
+what = "deepseek-ai/DeepSeek-V4.1-Flash, zai-org/GLM-5.3-Flash, zai-org/GLM-5.3, Qwen/Qwen3.8-Flash, openai/gpt-oss-120b"
+limits = "Weekly shared workspace allowance (resets every Monday; numeric cap unpublished); no card with GitHub account >= 30 days old (Google sign-up requires card)"
+claim = "oauth"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "SiliconFlow"
+url = "https://siliconflow.cn/pricing"
+what = "tencent/Hunyuan-MT-7B"
+limits = "Unpublished rate limit; no credit card; real-name identity verification required"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "SiliconFlow"
+url = "https://siliconflow.com"
+what = "FLUX.1-schnell (image), CosyVoice2 (TTS)"
+limits = "Free generative-media models (numeric limits unpublished); no credit card"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["image", "speech"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Vaaya"
+url = "https://vaaya.ai/free-llm-api"
+what = "openai/gpt-oss-120b:free, deepseek/deepseek-v4-flash:free, google/gemma-4-26b-a4b-it:free, openai/gpt-oss-20b:free, vaaya/free"
+limits = "30 RPM, 200,000 TPD per account across all free models (resets 18:30 UTC / midnight IST); no credit card; requires GitHub account >= 90 days old"
+claim = "oauth"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "no"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/mnfst/awesome-free-llm-apis/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Cerebras"
+url = "https://cloud.cerebras.ai"
+what = "Hosted LLM inference models (trial credits)"
+limits = "Trial only (no permanently free tier): $5 credits expiring after 30 days, 5 RPM; payment card required"
+claim = "api key signup"
+renewal = "one-off"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Pollinations"
+url = "https://pollinations.ai"
+what = "pollinations/openai-fast (GPT-6 Luna, no reasoning; rotating anonymous tier)"
+limits = "Anonymous tier, rotating model list, limits unpublished; no API key"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/ClawLabsAI/free-ai-models/main/README.md"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Pollinations"
+url = "https://pollinations.ai"
+what = "sana (DreamShaper 8 LCM image generation)"
+limits = "1 image every 45 seconds per IP; no API key; watermarked"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["image"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Pollinations"
+url = "https://enter.pollinations.ai"
+what = "Unified gen.pollinations.ai models (keyed tier)"
+limits = "1 pollen per IP per hour (recurring shared-capacity tier); publishable key required"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Agnes AI"
+url = "https://platform.agnes-ai.com"
+what = "agnes-2.5-flash, agnes-3.0-flash, agnes-image-2.0-flash, agnes-image-2.1-flash"
+limits = "Promotional $0/token; ~30 concurrent requests (no published RPM/RPD); no credit card"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "AI Horde"
+url = "https://aihorde.net/register"
+what = "50+ community-hosted open models (Cydonia-24B, Llama-3.2-3B, Skyfall-31B, Gemma-4-E4B, etc.)"
+limits = "Kudos-based queue (no token cap); anonymous key 0000000000 works at lowest priority"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Api.Airforce"
+url = "https://api.airforce"
+what = "19 models including gpt-oss-20b, llama-instant, unmoderated-gpt, codestral-2508, codestral-latest, mistral-code-latest"
+limits = "1 RPM, 1,000 RPD"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "AI SENSE"
+url = "https://www.aisense.no/free-public-api-decide-api-endpoint"
+what = "clef, nimble, tev1 (decision models)"
+limits = "60 RPM/IP, 1,000 RPD/UTC day shared across models (5,000/day service ceiling); keyless"
+claim = "none"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["decision"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "BazaarLink"
+url = "https://bazaarlink.ai"
+what = "auto:free, deepseek/deepseek-v4-flash-0731free:free, qwen/qwen3.7-flash:free"
+limits = "10 RPM, 50 RPD; no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "BlazeAPI"
+url = "https://blazeapi.org/dashboard"
+what = "free/glm-5.3-flash, free/qwen3.8-27b, free/minimax-m3.1-flash, free/glm-5.3"
+limits = "200,000 shared tokens/day (resets daily); Discord verification required"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "BlockRun"
+url = "https://user.blockrun.ai/dashboard/keys"
+what = "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, poolside/laguna-xs-2.1, gpt-6-luna (decisions)"
+limits = "Ongoing $0 models, rate-limited (hourly limit on Decisions API); no credit card"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "decision"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Cartesia"
+url = "https://play.cartesia.ai/keys"
+what = "sonic-3.6, sonic-3.5, sonic-3 (TTS), ink-whisper, ink-2 (STT)"
+limits = "20,000 credits/month shared across TTS and STT; non-commercial Free plan"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "DreamPrompting"
+url = "https://dreamprompting.com"
+what = "13 models including auto, groq/openai/gpt-oss-120b, groq/openai/gpt-oss-20b, nvidia/nemotron-3-super-120b-a12b, llama-3.2-11b-vision-instruct"
+limits = "100 RPM, 5,000 RPD, 500,000 TPD (rolling 24h)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code", "image"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "ElectronHub"
+url = "https://app.electronhub.ai"
+what = "90 chat/vision/image/audio models (gpt-oss-120b, gemma-4-31b-it, gemma-4-26b-a4b-it, llama-4-scout), 5 embedding models, deepgram-nova-3 (STT)"
+limits = "$0.25/week shared recurring Free-plan credits"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code", "image", "speech", "embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Free.ai"
+url = "https://free.ai/account/#api-keys"
+what = "kokoro, melotts, chatterbox, qwen3-tts, vibevoice (TTS), whisper (STT), bge-m3, embeddinggemma-2 (embeddings)"
+limits = "30,000 shared tokens/day and 1,000 API requests/month; no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech", "embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "FreeInference"
+url = "https://freeinference.org"
+what = "deepseek-v4-flash (research chat and embeddings)"
+limits = "Shared daily research quota (resets 00:00 UTC; numeric cap unpublished); requests are logged"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "FreeModel"
+url = "https://freemodel.in/dashboard"
+what = "glm-5.3-flash"
+limits = "1,000,000 shared input/output tokens/month; Telegram verification required; unfunded wallet for free-only use"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "FreeTTS"
+url = "https://freetts.org/dashboard?section=api-keys"
+what = "neural-tts (watermarked TTS)"
+limits = "10 RPM, 5,000 characters/month per API FAQ (15,000 chars/month observed); personal/non-commercial use only"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Gizmo"
+url = "https://gizmoplatforms.com/developers"
+what = "nvidia/nemotron-3.5-lightning:free, nvidia/nemotron-3-ultra-550b-a55b:free"
+limits = "1,000 free-model requests/month shared account quota"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "HAL-X"
+url = "https://hal-x.ai"
+what = "THX-01 (decision model)"
+limits = "200 decisions/minute/IP; keyless ongoing free API"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["decision"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Inferbase"
+url = "https://inferbase.ai"
+what = "56 chat/code models (deepseek-v4-flash, qwen3-8-flash, minimax-m3, qwen3-coder-480b-a35b-instruct:turbo, nvidia-nemotron-3-super-120b) + 13 embedding models"
+limits = "5,000 requests/month; 100 requests and $0.50 usage/day shared"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code", "embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "JamAI Base"
+url = "https://cloud.jamaibase.com"
+what = "ellm/Qwen/Qwen3.6-35B-A3B, ellm/google/gemma-4-26B-A4B-it, ellm/Qwen/Qwen-2-Audio-7B, ellm/tencent/hunyuan-ocr, ellm/BAAI/bge-m3"
+limits = "3,000,000 ELLM chat tokens/month and 4,000,000 ELLM embedding tokens/month shared per organization"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image", "speech", "embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Kenari"
+url = "https://kenari.id"
+what = "8 free chat/image routes (laguna-xs-2-1:free, nemotron-3-5-super-vl:free, nemotron-3-nano-omni-30b-a3b-reasoning:free, nemotron-3-ultra-550b-a55b:free, glm-4-7-flash:free, nemotron-3-5-lightning:free)"
+limits = "5 RPM, 50 successful requests/day shared"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "KiosAPI"
+url = "https://kiosapi.id/dashboard/keys"
+what = "zai/glm-4.7-flash, google/gemma-4-26b, aisingapore/sea-lion-27b"
+limits = "50 requests/day shared free allowance; no top-up"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "LLMTR"
+url = "https://llmtr.com"
+what = "qwen/qwen3.8-27b-free, nvidia/nemotron-3-ultra-550b-a55b, openai/gpt-oss-safeguard-20b, nvidia/nemotron-3.5-super-vl-free"
+limits = "Daily/rolling free-model quota (numeric limits unpublished; no top-up)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Logfare"
+url = "https://logfare.ai"
+what = "logfare/auto, gemma-4-26b"
+limits = "Fair-use free tier (numeric limits unpublished); traffic is logged"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Meldport"
+url = "https://console.meldport.com"
+what = "gpt-6-luna:free"
+limits = "3,000,000 tokens/account/calendar month shared across free aliases"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Mistral"
+url = "https://console.mistral.ai/api-keys/"
+what = "14 chat/code/audio models (codestral-latest, ministral-8b-latest, ministral-14b-latest, mistral-code-latest, codestral-2508), mistral-embed, codestral-embed, voxtral-mini/small-transcribe-3"
+limits = "2 RPM, 500,000 TPM, monthly shared cap (~50-100M tokens estimated by FreeLLMAPI; ClawLabsAI noted pricing page showed no verifiable free plan on 2026-10-22)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code", "image", "speech", "embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Moondream"
+url = "https://moondream.ai/c/cloud/api-keys"
+what = "moondream3.1-9B-A2B, moondream3-preview (hosted vision API)"
+limits = "$5/month shared workspace usage credits"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "nabh.cloud"
+url = "https://app.nabh.cloud"
+what = "gpt-oss-20b"
+limits = "50 credits/month shared (1 credit = INR 1)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "NovAI"
+url = "https://aiapi-pro.com"
+what = "glm-4.6v-flash, glm-4.1v-thinking-flash, glm-4.7-flash, cogview-3-flash (image), cogvideox-flash (video)"
+limits = "5 RPM, 10 shared free-model calls/day (up to 5 video generations/day within the 10 calls); resets 00:00 UTC+8; no card; watermarked video"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image", "video"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Pinecone"
+url = "https://freellmapi.co/models.html"
+what = "llama-text-embed-v2, multilingual-e5-large"
+limits = "5,000,000 tokens/month per model"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["embedding"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Plugsky"
+url = "https://plugsky.com/dashboard"
+what = "plugsky-micro, plugsky-lite"
+limits = "Ongoing Free plan, shared fair-use quota (numeric limits unpublished)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "PowerTokens"
+url = "https://www.powertokens.ai"
+what = "glm-4.7-flash"
+limits = "$0 / 1M tokens (0 Credits); RPM/RPD/TPD unpublished"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "AMD Radeon Cloud"
+url = "https://developer.amd.com.cn/radeon/tokenfactory"
+what = "DeepSeek-V4-Flash, Qwen3.8-Flash-Next (rotating public TokenFactory models)"
+limits = "Recurring daily account allowance without consuming GPU-instance credits (numeric cap unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Requesty"
+url = "https://www.requesty.ai"
+what = "nvidia/nemotron-3-ultra-550b-a55b, google/gemma-4-31b-it, nvidia/nemotron-3-nano-omni-30b-a3b-reasoning, nvidia/nemotron-3.5-lightning-30b-a3b"
+limits = "200 RPD; no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Rime"
+url = "https://app.rime.ai"
+what = "coda, mistv3 (TTS), rime-stt (STT)"
+limits = "$50/month shared across all Rime models; no credit card"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Router9"
+url = "https://www.router9.com"
+what = "z-ai/glm-5.2, z-ai/glm-5.3, qwen/qwen3-235b-a22b-2507, qwen/qwen3.8-flash, deepseek/deepseek-v4-pro, deepseek/deepseek-v4-flash"
+limits = "10,000 credits/month (~$1) shared; resets on account anniversary"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Routeway"
+url = "https://routeway.ai"
+what = "6 free Gemma 4 variants (gemma-4-26b-a4b-it-chimerax:free, darksoul:free, luminous:free, moonlight:free, musica:free, meromero:free)"
+limits = "Free daily shared account quota (docs say 20 RPM / 200 RPD; live test observed ~5 RPM); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "SEA-LION"
+url = "https://sea-lion.ai"
+what = "aisingapore/Qwen-SEA-LION-v4.5-27B-IT, Qwen-SEA-LION-v4-32B-IT, Gemma-SEA-LION-v4-27B-IT, SEA-Guard, Nemotron-SEA-LION-v4.8-120B-A12B + 4 embedding models"
+limits = "10 RPM; Google sign-in, no credit card, no region wall"
+claim = "oauth"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "embedding"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Septor Labs"
+url = "https://septorlabs.com/dashboard"
+what = "hermes-3-llama-3.1-405b-free, minimax-m2.5-free, qwen3-coder-free, qwen3-next-80b-a3b-instruct-free, gemma-4-31b-it-free"
+limits = "Shared daily free-model quota (numeric limits unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "SilvR AI"
+url = "https://dashboard.silvrai.net"
+what = "7 chat models (glm-5-3, deepseek-flash, deepseek-v4-pro, gemini-4-hydrogen, gpt-oss-120b, gpt-oss-20b), 5 embedding models, whisper-large-v3/turbo (STT), gemini-decision-1"
+limits = "$3.50/day shared across the provider catalog; no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "embedding", "speech", "decision"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "SimpleLLM"
+url = "https://app.simplellm.eu"
+what = "free-gemma-4-E4B, free-Llama-3.1-8B-Instruct"
+limits = "Shared hourly and daily free-model quota (numeric limits unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "SpeechFlow"
+url = "https://speechflow.io"
+what = "speechflow-asr (file transcription)"
+limits = "30 API minutes/month shared across languages; no credit card"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Speechify"
+url = "https://platform.speechify.ai"
+what = "simba-3.2, simba-3.0, simba-3.5 (TTS)"
+limits = "500,000 shared characters/month (English MP3)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Typecast"
+url = "https://studio.typecast.ai/developers/api"
+what = "ssfm-v31, ssfm-v30, ssfm-v21 (TTS)"
+limits = "15,000 credits/month shared; non-commercial output and attribution required"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Typhoon"
+url = "https://playground.opentyphoon.ai"
+what = "typhoon-v2.5-30b-a3b-instruct (chat), typhoon-asr-realtime, typhoon-isan-asr-realtime, typhoon-asr-edge (STT)"
+limits = "Ongoing free research API with shared rate limits (numeric caps unpublished)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "speech"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "UnoRouter"
+url = "https://unorouter.com"
+what = "glm-5.3:free, glm-5.3-flash:free"
+limits = "1 RPM per model; no credit card"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "image"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "xKiro"
+url = "https://xkiro.com"
+what = "15 chat/code/vision models (sensenova-6.8-flash-lite, cohere/north-mini-code, cohere/command-a-plus, aya-vision-32b, Mistral/MiniMax/DeepSeek families)"
+limits = "500,000 tokens/day (1,000,000 tokens/day with Telegram; FreeLLMAPI /v1/usage probe also reported 5,000,000 free_tokens/day); no credit card"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "code", "image"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Zro (MoonMath.ai)"
+url = "https://zro.moonmath.ai/api-keys"
+what = "deepseek-v4.1-flash"
+limits = "Shared daily free usage (resets daily; numeric allowance unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://freellmapi.co/assets/data.js?v=0ac2f9d917"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "HuggingFace Router"
+url = "https://huggingface.co/settings/tokens"
+what = "Inference Providers meta-router (multi-backend hosted models)"
+limits = "$0.10/month recurring free router credit; no credit card"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Hugging Face Spaces"
+url = "https://huggingface.co/settings/tokens"
+what = "Hosted image and video Spaces"
+limits = "Shared daily GPU time (numeric cap unpublished); keyless (token optional)"
+claim = "none"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["image", "video"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Ollama Cloud"
+url = "https://ollama.com/settings/keys"
+what = "Confirmed-Free hosted models (e.g. glm-4.7, kimi-k2-thinking, cogito-2.1:671b)"
+limits = "1 concurrent model, 5-hour session caps, GPU-time-based quota (not per-token)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Sail Research"
+url = "https://app.sailresearch.com"
+what = "Native /v1/responses flex-only models"
+limits = "$5/month recurring free credits when a payment method is attached (usage beyond grant is pay-as-you-go)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Speka"
+url = "https://speka.me/dashboard/keys"
+what = "OpenAI-compatible chat and embedding models"
+limits = "$1/month shared monthly credits"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "embedding"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "IteraCompute"
+url = "https://iteracompute.com/free/"
+what = "OpenAI-compatible free chat gateway"
+limits = "30,000,000 tokens/month shared account-wide; resets monthly"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "onomeo"
+url = "https://onomeo.com/dashboard"
+what = "OpenAI-compatible free chat models"
+limits = "30 free calls per 5 hours shared account allowance (on top of site-wide pool)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "APINex"
+url = "https://apinex.bond/keys"
+what = "Free-category chat and decision models"
+limits = "Weighted shared daily free allowance (requires daily website check-in; numeric cap unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "decision"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "NavyAI"
+url = "https://api.navy"
+what = "OpenAI-compatible unified API models"
+limits = "20 RPM, 150,000 tokens/day; Discord-backed dashboard"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "NaraRouter"
+url = "https://router.bynara.id"
+what = "mistral-large, mistral-medium-3-5, tencent-hy3 (free-plan routes)"
+limits = "Daily resetting free-plan routes (numeric cap unpublished); no card; Telegram verification required"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "OrcaRouter"
+url = "https://www.orcarouter.ai"
+what = "*-free model aliases and orcarouter/free auto route"
+limits = "Recurring rate-limited $0 routes (numeric caps intentionally unpublished; never falls back to paid); no card"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "cheapllm.shop"
+url = "https://cheapllm.shop/signup"
+what = "deepseek-v4.1-flash-1017"
+limits = "No rate limit during beta, then permanent free tier of at least 5,000 input + 1,000 output tokens per rolling hour; email signup, no card"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "LLM.kiwi"
+url = "https://llm.kiwi/dashboard"
+what = "auto, hrllm"
+limits = "20 RPM per account; ongoing free plan, no credit card"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "TokenReply"
+url = "https://www.tokenreply.com/console/token"
+what = "Rotating free chat/reasoning models in mixed relay"
+limits = "unknown (some free IDs require linked Discord)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "AnyAPI"
+url = "https://anyapi.ai"
+what = "Free and basic chat models"
+limits = "Published: 100,000 tokens/day, $0, no card, no published RPM/RPD (FreeLLMAPI 2026-08-10 live test could not get a free request served)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "B.AI"
+url = "https://b.ai"
+what = "Promotional 0-credit free model"
+limits = "Limited-time 0-credit promotion (numeric limits unpublished)"
+claim = "api key signup"
+renewal = "one-off"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/server/src/providers/index.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Baidu Qianfan"
+url = "https://console.bce.baidu.com/qianfan/overview"
+what = "ERNIE-Speed, ERNIE-Lite, ERNIE-Tiny series"
+limits = "Long-term free bounded by rate limits (numeric caps unpublished); requires Chinese real-name verification"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Volcengine Ark"
+url = "https://console.volcengine.com/ark"
+what = "Doubao models"
+limits = "2,000,000 tokens/day per model recurring free reward quota (plus one-time 500,000 new-user grant); requires Chinese real-name verification"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "LongCat (Meituan)"
+url = "https://longcat.chat/platform"
+what = "LongCat chat models"
+limits = "100,000 tokens/day quoted at launch (daily free quota; accepts overseas email signup)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "iFlytek Spark"
+url = "https://console.xfyun.cn"
+what = "lite"
+limits = "Free Lite model (token ceiling and QPS unpublished); requires Chinese real-name verification"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/shared/types.ts"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Cloudinary"
+url = "https://console.cloudinary.com/"
+what = "Image Generation add-on models"
+limits = "50 credits/month shared across image models (free environment without paid overages)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["image"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Nyckel"
+url = "https://www.nyckel.com/console/"
+what = "Text Sentiment Analyzer"
+limits = "100 free calls/month shared (without paid overages)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["decision"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "STT.ai"
+url = "https://stt.ai/account/#tab-api"
+what = "File transcription (STT)"
+limits = "unknown (optional key; works keyless)"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "60db"
+url = "https://60db.ai"
+what = "Free-plan chat, speech, and decision models"
+limits = "Shared monthly Free-plan credits (numeric cap unpublished)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text", "speech", "decision"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Replicavox"
+url = "https://www.replicavox.com/"
+what = "replicavox-signature-v1 (TTS)"
+limits = "Personal, non-commercial speech Free key (numeric limits unpublished)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["speech"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "VoidAI"
+url = "https://voidai.app/dashboard/settings"
+what = "Free chat models"
+limits = "Daily credits (numeric cap unpublished); verified Discord required"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Munito AI"
+url = "https://console.munito.ai/keys"
+what = "Daily free chat models"
+limits = "Daily free chat quota (numeric cap unpublished); unfunded phone-verified account required"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Experiential Labs"
+url = "https://platform.experientiallabs.ai"
+what = "Hosted gateway models"
+limits = "Shared monthly credits (numeric cap unpublished)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Roboflow"
+url = "https://app.roboflow.com"
+what = "CLIP embeddings"
+limits = "Shared monthly credits (numeric cap unpublished)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["embedding"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Lucidity Composite"
+url = "https://composite.lucidity.sh"
+what = "Free-model chat routes"
+limits = "Daily free-model requests (numeric cap unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Apify"
+url = "https://console.apify.com/settings/integrations"
+what = "Video, image, and embedding models (Free plan)"
+limits = "Shared monthly Free-plan credit (numeric cap unpublished)"
+claim = "api key signup"
+renewal = "monthly"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["video", "image", "embedding"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Varosity"
+url = "https://varosity.ai/app/keys/api-keys"
+what = "Hosted chat models (starter credit)"
+limits = "One-time $1.50 starter credit"
+claim = "api key signup"
+renewal = "one-off"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "classifier.dev"
+url = "https://classifier.dev/developers"
+what = "Keyless decision models"
+limits = "unknown (keyless)"
+claim = "none"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["decision"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Tanod"
+url = "https://tanod.dev/pricing/"
+what = "Keyless decision models"
+limits = "Shared daily calls (numeric cap unpublished); keyless"
+claim = "none"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["decision"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "BeatAPI"
+url = "https://beatapi.io"
+what = "JEV decision models"
+limits = "Temporary promotional free offer (numeric limits unpublished)"
+claim = "api key signup"
+renewal = "one-off"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["decision"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Puter"
+url = "https://puter.com/dashboard"
+what = "Free account inference models"
+limits = "unknown (requires dedicated free account token)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "MegaNova"
+url = "https://console.meganova.ai"
+what = "Interactive chat models"
+limits = "Daily gateway free allowance (interactive only; turn off paid overages; numeric cap unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Kado"
+url = "https://kado.so/dashboard/keys"
+what = "Opt-in interactive chat models"
+limits = "Daily gateway free allowance (responses may include sponsors; one client profile per user; numeric cap unpublished)"
+claim = "api key signup"
+renewal = "daily"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
+
+[[allowance]]
+vendor = "Nutrient"
+url = "https://dashboard.nutrient.io"
+what = "Free-plan API models"
+limits = "unknown (use Free tier with paid overages off)"
+claim = "api key signup"
+renewal = "unknown"
+expires = ""
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://raw.githubusercontent.com/tashfeenahmed/freellmapi/main/client/src/components/keys/shared.tsx"
+read_on = "2026-12-20"
