@@ -8,3 +8,11 @@ Use lowercase capability tags in `kinds` (for example: `text`, `code`, `image`, 
 Keep entries current by updating `limits`, `expires`, and `read_on` when a provider changes or retires a free tier.
 Validate all edits offline with `cargo test` from the repository root.
 Sources tracked: `mnfst/awesome-free-llm-apis`, `ClawLabsAI/free-ai-models`, and `tashfeenahmed/freellmapi`.
+
+## Command
+
+`caif farm [--kind TAG] [--json]` lists allowances from `farm.toml`, optionally
+filtered to one lowercase kind tag (for example `embedding`). Without `--json`
+it prints a plain-text table; with `--json` it prints pretty JSON. The global
+`--farm <PATH>` option selects a different catalog file (default `farm.toml`
+beside the working directory).
