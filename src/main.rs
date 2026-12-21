@@ -1,7 +1,8 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-use anyhow::Result;
+use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 
 mod table;
@@ -24,15 +25,50 @@ enum Cmd {
         /// Filter to entries supporting this kind tag.
         #[arg(long)]
         kind: Option<String>,
+        /// Print JSON instead of a table.
         #[arg(long)]
         json: bool,
+        /// Report stale, expiring, expired, and off-list entries.
+        #[arg(long)]
+        check_fresh: bool,
+        /// Maximum age in days before an entry is considered stale.
+        #[arg(long, default_value_t = 90)]
+        max_age_days: u32,
     },
 }
 
 fn run_cli(cli: Cli) -> Result<ExitCode> {
     match cli.command {
-        Cmd::Farm { kind, json } => {
+        Cmd::Farm {
+            kind,
+            json,
+            check_fresh,
+            max_age_days,
+        } => {
+            if check_fresh && kind.is_some() {
+                bail!("--kind cannot be combined with --check-fresh");
+            }
             let entries = caif::load(&cli.farm)?;
+            if check_fresh {
+                let today = resolve_today()?;
+                let report = caif::freshness(&entries, &today, max_age_days);
+                let flagged = !report.expired.is_empty()
+                    || !report.expiring.is_empty()
+                    || !report.stale.is_empty()
+                    || !report.off_list.is_empty();
+                if json {
+                    let out = serde_json::json!({
+                        "expired": report.expired,
+                        "expiring": report.expiring,
+                        "stale": report.stale,
+                        "off_list": report.off_list,
+                    });
+                    println!("{}", serde_json::to_string_pretty(&out)?);
+                } else {
+                    print!("{}", render_freshness_report(&report));
+                }
+                return Ok(if flagged { ExitCode::from(1) } else { ExitCode::SUCCESS });
+            }
             let filtered = caif::filter_by_kind(&entries, kind.as_deref());
             if json {
                 println!("{}", serde_json::to_string_pretty(&filtered)?);
@@ -62,6 +98,66 @@ fn run_cli(cli: Cli) -> Result<ExitCode> {
         }
     }
     Ok(ExitCode::SUCCESS)
+}
+
+fn resolve_today() -> Result<String> {
+    if let Ok(v) = std::env::var("CAIF_TODAY") {
+        if caif::parse_iso_days(&v).is_none() {
+            bail!("invalid CAIF_TODAY value {v:?}: expected ISO YYYY-MM-DD date");
+        }
+        return Ok(v);
+    }
+    Ok(system_today_utc())
+}
+
+fn system_today_utc() -> String {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs() as i64;
+    civil_from_days(secs / 86_400)
+}
+
+/// Convert days since Unix epoch (1970-01-01) to an ISO `YYYY-MM-DD` string.
+fn civil_from_days(days_since_epoch: i64) -> String {
+    // Howard Hinnant civil_from_days algorithm (public domain).
+    let z = days_since_epoch + 719468;
+    let era = if z >= 0 { z } else { z - 146096 } / 146097;
+    let doe = (z - era * 146097) as u32; // [0, 146096]
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; // [0, 399]
+    let y = yoe as i64 + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100); // [0, 365]
+    let mp = (5 * doy + 2) / 153; // [0, 11]
+    let d = doy - (153 * mp + 2) / 5 + 1; // [1, 31]
+    let m = if mp < 10 { mp + 3 } else { mp - 9 }; // [1, 12]
+    let year = y + if m <= 2 { 1 } else { 0 };
+    format!("{year:04}-{m:02}-{d:02}")
+}
+
+fn render_freshness_report(report: &caif::Freshness) -> String {
+    let mut out = String::new();
+    render_bucket(&mut out, "expired", &report.expired, |a| {
+        format!("expires={}", a.expires)
+    });
+    render_bucket(&mut out, "expiring", &report.expiring, |a| {
+        format!("expires={}", a.expires)
+    });
+    render_bucket(&mut out, "stale", &report.stale, |a| format!("read_on={}", a.read_on));
+    render_bucket(&mut out, "off-list", &report.off_list, |a| {
+        let host = caif::source_host(&a.source_url).unwrap_or_else(|| "<none>".to_string());
+        format!("host={host}")
+    });
+    out
+}
+
+fn render_bucket<F>(out: &mut String, name: &str, items: &[caif::Allowance], reason: F)
+where
+    F: Fn(&caif::Allowance) -> String,
+{
+    out.push_str(&format!("{name}: {}\n", items.len()));
+    for a in items {
+        out.push_str(&format!("{} — {} — {}\n", a.vendor, a.what, reason(a)));
+    }
 }
 
 fn main() -> ExitCode {

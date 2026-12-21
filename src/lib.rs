@@ -12,6 +12,9 @@ const ALLOWED_CLAIMS: &[&str] = &["api key signup", "oauth", "promotion code", "
 const ALLOWED_RENEWALS: &[&str] = &["daily", "monthly", "one-off", "unknown"];
 const ALLOWED_TRAINS: &[&str] = &["yes", "no", "unknown"];
 
+/// The three tracked source-list hosts whose URLs are considered in-list.
+const ALLOWED_SOURCE_HOSTS: &[&str] = &["raw.githubusercontent.com", "freellmapi.co"];
+
 /// Embedded copy of the repository's `farm.toml` catalog.
 pub const EMBEDDED_CATALOG: &str = include_str!("../farm.toml");
 
@@ -146,5 +149,118 @@ pub fn filter_by_kind<'a>(entries: &'a [Allowance], kind: Option<&str>) -> Vec<&
     match kind {
         None => entries.iter().collect(),
         Some(k) => entries.iter().filter(|a| a.kinds.iter().any(|tag| tag == k)).collect(),
+    }
+}
+
+/// Freshness classification of catalog entries relative to a reference day.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Freshness {
+    pub stale: Vec<Allowance>,
+    pub expiring: Vec<Allowance>,
+    pub expired: Vec<Allowance>,
+    pub off_list: Vec<Allowance>,
+}
+
+/// Classify `entries` against `today` (ISO `YYYY-MM-DD`).
+///
+/// - `expired`: `expires` is non-empty and before `today`.
+/// - `expiring`: `expires` is non-empty, on or after `today`, and within 90 days of `today`.
+/// - `stale`: `read_on` is more than `max_age_days` before `today`.
+/// - `off_list`: the `source_url` host is not one of the tracked source-list hosts.
+///
+/// An entry may appear in several buckets; `expired` and `expiring` are disjoint.
+pub fn freshness(entries: &[Allowance], today: &str, max_age_days: u32) -> Freshness {
+    let today_day = parse_iso_days(today);
+    let mut out = Freshness {
+        stale: Vec::new(),
+        expiring: Vec::new(),
+        expired: Vec::new(),
+        off_list: Vec::new(),
+    };
+    for a in entries {
+        if let (Some(t), Some(read)) = (today_day, parse_iso_days(&a.read_on))
+            && t - read > max_age_days as i64
+        {
+            out.stale.push(a.clone());
+        }
+        if let (Some(t), Some(exp)) = (today_day, parse_iso_days(&a.expires)) {
+            if exp < t {
+                out.expired.push(a.clone());
+            } else if exp - t <= 90 {
+                out.expiring.push(a.clone());
+            }
+        }
+        if !is_tracked_source_host(&a.source_url) {
+            out.off_list.push(a.clone());
+        }
+    }
+    out
+}
+
+/// Return the lowercase host portion of an HTTP(S) URL, splitting on `/`, `?`, and `#`.
+pub fn source_host(url: &str) -> Option<String> {
+    let rest = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://"))?;
+    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if host.is_empty() {
+        return None;
+    }
+    Some(host.to_ascii_lowercase())
+}
+
+fn is_tracked_source_host(url: &str) -> bool {
+    match source_host(url) {
+        Some(h) => ALLOWED_SOURCE_HOSTS.iter().any(|allowed| *allowed == h),
+        None => false,
+    }
+}
+
+/// Parse an ISO `YYYY-MM-DD` date into a day number (days since the civil epoch).
+/// Returns `None` for malformed dates.
+pub fn parse_iso_days(s: &str) -> Option<i64> {
+    if !is_iso_date(s) {
+        return None;
+    }
+    let y: i32 = s[0..4].parse().ok()?;
+    let m: u32 = s[5..7].parse().ok()?;
+    let d: u32 = s[8..10].parse().ok()?;
+    civil_to_days(y, m, d)
+}
+
+/// Convert a civil date (Gregorian) to a day count. Returns `None` for impossible dates.
+fn civil_to_days(y: i32, m: u32, d: u32) -> Option<i64> {
+    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+        return None;
+    }
+    // Days in month (Gregorian).
+    let dim = days_in_month(y, m);
+    if d > dim {
+        return None;
+    }
+    // Howard Hinnant days_from_civil algorithm (public domain).
+    let y = y as i64 - if m <= 2 { 1 } else { 0 };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = (y - era * 400) as u32; // [0, 399]
+    let mp = m as i64 + if m > 2 { -3 } else { 9 }; // Mar=0 .. Jan=10, Feb=11
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1; // [0, 365]
+    let doe = yoe as i64 * 365 + yoe as i64 / 4 - yoe as i64 / 100 + doy; // [0, 146096]
+    Some(era * 146097 + doe - 719468)
+}
+
+fn is_leap_year(y: i32) -> bool {
+    (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0)
+}
+
+fn days_in_month(y: i32, m: u32) -> u32 {
+    match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 => {
+            if is_leap_year(y) {
+                29
+            } else {
+                28
+            }
+        }
+        _ => 0,
     }
 }
