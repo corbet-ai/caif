@@ -84,11 +84,18 @@ case ${1:-} in
     exit 0 ;;
 esac
 name=${1:?usage: fla-worker <name> [workdir] [model] [--prompt-file FILE]}
+# --prompt-file is accepted after the name, after the workdir, and after the model
 dir=${2:-$HOME}
 model=${3:-auto}
 promptfile=""
-if [ "${4:-}" = "--prompt-file" ]; then
+if [ "${2:-}" = "--prompt-file" ]; then
+  promptfile=${3:?--prompt-file needs a file}; dir=$HOME; model=${4:-auto}
+elif [ "${3:-}" = "--prompt-file" ]; then
+  promptfile=${4:?--prompt-file needs a file}; model=${5:-auto}
+elif [ "${4:-}" = "--prompt-file" ]; then
   promptfile=${5:?--prompt-file needs a file}
+fi
+if [ -n "$promptfile" ]; then
   [ -s "$promptfile" ] || { echo "fla-worker: $promptfile is empty or missing" >&2; exit 1; }
   promptfile=$(with_trailer "$promptfile")
 fi

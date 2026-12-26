@@ -93,6 +93,13 @@ wd=$t/wd; mkdir "$wd"; git -C "$wd" init -q; git -C "$wd" -c user.name=t -c user
 printf 'half.txt\n' > "$STUB/d1.touch"; printf 'API Error: 429 all models exhausted\n' > "$STUB/d1.out"; printf 'done\n' > "$STUB/d2.out"
 run t8 --role draft --workdir "$wd" --model d1,d2
 [ "$rc" = 0 ] && [ ! -e "$wd/half.txt" ] && ok "draft: the failed attempt's file is gone before the next model" || bad "draft rollback (rc=$rc)"
+# 8a. workdir under scratch but repository top outside scratch: no rollback, the changed file in the repo survives
+repo=$(mktemp -d /tmp/poolrun-outside.XXXXXX); git -C "$repo" init -q; echo base > "$repo/f"; git -C "$repo" add f; git -C "$repo" -c user.name=t -c user.email=t@t commit -q -m base
+wt=$(mktemp -d "$scratch/poolrun-wt.XXXXXX"); rmdir "$wt"; git -C "$repo" worktree add -q "$wt" HEAD
+printf 'edit.txt\n' > "$STUB/d1.touch"; printf 'API Error: 429 all models exhausted\n' > "$STUB/d1.out"; printf 'done\n' > "$STUB/d2.out"
+run t8a --role draft --workdir "$wt" --model d1,d2
+[ "$rc" = 0 ] && [ "$(cat "$wt/f")" = base ] && [ -e "$wt/edit.txt" ] && [ "$(cat "$repo/f")" = base ] && ok "workdir under scratch, repo top outside: no rollback, outside repo untouched" || bad "rollback guard top-outside (rc=$rc f=$(cat "$wt/f" 2>/dev/null) edit=$(test -e "$wt/edit.txt" && echo yes))"
+for d in "$wt" "$repo"; do find "$d" -mindepth 1 -delete; rmdir "$d"; done
 # 8b. dirty at the start: no rollback, the chain stops
 echo more >> "$wd/f"; printf 'half.txt\n' > "$STUB/d1.touch"
 run t8b --role draft --workdir "$wd" --model d1,d2

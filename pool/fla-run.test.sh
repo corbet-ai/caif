@@ -18,6 +18,7 @@ esac
 S
 cat > "$t/bin/claude" <<'S'
 #!/usr/bin/env bash
+[ -n "${STUB_ARGS:-}" ] && printf '%s\n' "$*" >> "$STUB_ARGS"
 echo "$ANTHROPIC_MODEL start $(date +%s.%N)" >> "$STUB_LOG"
 sleep "${STUB_SLEEP:-2}"
 echo "$ANTHROPIC_MODEL end $(date +%s.%N)" >> "$STUB_LOG"
@@ -76,4 +77,34 @@ FLA_NOWAIT=1 "$here/fla-run" read me "$t/work" "$t/brief" 2 >/dev/null 2>&1; rc7
 wait "$hp"
 FLA_NOWAIT=1 "$here/fla-run" read ma "$t/work" "$t/brief" 2 >/dev/null 2>&1; rcfree=$?
 [ "$rc75" = 75 ] && [ "$rcfree" = 0 ] && ok "FLA_NOWAIT: busy provider exits 75, free provider runs" || bad "FLA_NOWAIT (busy rc=$rc75, free rc=$rcfree)"
+# 8. draft: no Edit/Write in --allowedTools, mode acceptEdits; a relative prompt file is found after cd
+dwarf=$(mktemp -d "$scratch/flarun-draft.XXXXXX")
+printf 'do it\n' > "$t/relbrief.md"
+: > "$t/args"
+( cd "$t" && STUB_SLEEP=0 STUB_ARGS="$t/args" "$here/fla-run" draft ma "$dwarf" relbrief.md 1 >/dev/null 2>>"$t/err" ); rcd=$?
+[ "$rcd" = 0 ] && grep -q -- '--permission-mode acceptEdits' "$t/args" && ! grep -qE -- '--allowedTools [^ ]*\b(Edit|Write)\b|--allowedTools (.* )?(Edit|Write)( |$)' "$t/args" && ok "draft: acceptEdits, no Edit/Write in allowedTools, relative prompt found" || bad "draft tools/mode or relative prompt (rc=$rcd args=$(cat "$t/args" 2>/dev/null))"
+find "$dwarf" -mindepth 1 -delete; rmdir "$dwarf"
+# 9. minutes: only whole numbers from 1, else exit 2
+"$here/fla-run" read ma "$t/work" "$t/brief" 0 >/dev/null 2>&1; [ $? = 2 ] && ok "minutes 0: exit 2" || bad "minutes 0"
+"$here/fla-run" read ma "$t/work" "$t/brief" abc >/dev/null 2>&1; [ $? = 2 ] && ok "minutes abc: exit 2" || bad "minutes abc"
+"$here/fla-run" read ma "$t/work" "$t/brief" 1x >/dev/null 2>&1; [ $? = 2 ] && ok "minutes 1x: exit 2" || bad "minutes 1x"
+"$here/fla-run" read ma "$t/work" "$t/brief" -1 >/dev/null 2>&1; [ $? = 2 ] && ok "minutes -1: exit 2" || bad "minutes -1"
+# 10. slot wait ends after minutes: exit 75 with one line on stderr. A fake date advances 20s per call, so 1 minute passes in a few loop turns.
+mkdir -p "$t/datebin"
+cat > "$t/datebin/date" <<'S'
+#!/usr/bin/env bash
+if [ "${1:-}" = "+%s" ]; then
+  c=$(cat "$FAKE_DATE_COUNT" 2>/dev/null || echo 0); c=$((c + 1)); echo "$c" > "$FAKE_DATE_COUNT"
+  echo $(( $(cat "$FAKE_DATE_BASE") + c * 20 ))
+else
+  exec /usr/bin/date "$@"
+fi
+S
+chmod +x "$t/datebin/date"
+printf '%s' "$(/usr/bin/date +%s)" > "$t/datebase"; : > "$t/datecount"
+STUB_SLEEP=10 "$here/fla-run" read md "$t/work" "$t/brief" 1 >/dev/null 2>&1 & hp=$!
+python3 -c 'import time; time.sleep(1)'
+PATH="$t/datebin:$PATH" FAKE_DATE_COUNT="$t/datecount" FAKE_DATE_BASE="$t/datebase" FLA_SLOT_POLL=1 FLA_SLOT_JITTER=1 timeout 15 "$here/fla-run" read me "$t/work" "$t/brief" 1 >"$t/ovout" 2>"$t/overr"; rcov=$?
+wait "$hp" 2>/dev/null
+[ "$rcov" = 75 ] && [ "$(wc -l < "$t/overr")" = 1 ] && grep -q 'no free slot' "$t/overr" && ok "slot wait: exit 75 with one stderr line after minutes" || bad "slot wait deadline (rc=$rcov err=$(cat "$t/overr" 2>/dev/null))"
 [ "$fail" = 0 ] && echo "fla-run.test: all passed" || { echo "fla-run.test: FAILED"; exit 1; }

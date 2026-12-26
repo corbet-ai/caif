@@ -31,6 +31,10 @@ Requires `claude`, `curl` and `python3` on PATH; `fla-worker` also `tmux`, `git`
 Set a variable, or `<variable>_COMMAND` to a command that prints the value, in the
 environment or in the shell settings file named by `POOL_SETTINGS`
 (default `~/.config/cai/pool.sh`). Write `: "${NAME:=value}"` so the environment wins.
+The `_COMMAND` form works for the settings that carry a value from outside:
+`FLA_BASE_URL`, `CLAUDE_FLA_EMAIL` and `CLAUDE_FLA_PASSWORD` (read by `value()` in
+`fla-run` and `fla-worker`; `poolrun` itself fetches no key). The other variables below are read directly and have no
+`_COMMAND` form.
 
 | Variable | Meaning |
 |---|---|

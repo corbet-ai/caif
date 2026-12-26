@@ -29,10 +29,12 @@ scratch=$(realpath -m "${POOL_SCRATCH_DIR:-/tmp/claude-$(id -u)}")
 role=${1:?usage: fla-run <role> <model> <workdir> <prompt-file> [minutes]}
 model=${2:?model}; dir=${3:?workdir}; prompt=${4:?prompt-file}; minutes=${5:-20}
 [ -s "$prompt" ] || { echo "fla-run: $prompt is empty or missing" >&2; exit 1; }
+prompt=$(realpath -- "$prompt")
+[[ $minutes =~ ^[0-9]+$ ]] && [ "$minutes" -ge 1 ] || { echo "fla-run: --minutes must be a positive integer" >&2; exit 2; }
 case $role in
   read)     mode=plan;        tools='Read Grep Glob' ;;
   research) mode=plan;        tools='Read Grep Glob WebFetch' ;;
-  draft)    mode=acceptEdits; tools='Read Grep Glob Edit Write'
+  draft)    mode=acceptEdits; tools='Read Grep Glob'
             case "$(realpath "$dir")" in "$scratch"/*) ;; *) echo "fla-run: draft needs a throwaway workdir under POOL_SCRATCH_DIR (default /tmp/claude-<uid>)" >&2; exit 1 ;; esac ;;
   *) echo "fla-run: role must be read, research or draft" >&2; exit 1 ;;
 esac
@@ -51,10 +53,11 @@ fetch_key() {
 }
 cfg=$HOME/.config/fla-run; mkdir -p "$cfg"; chmod 700 "$cfg"
 # deny list on top of the mode: belt and braces for anything the mode might let through
-cat > "$cfg/settings.json" <<'EOF'
+{ cat > "$cfg/settings.json.tmp.$$" <<'EOF'
 { "permissions": { "deny": ["Bash", "NotebookEdit", "Task", "WebSearch"] },
   "enableAllProjectMcpServers": false, "includeCoAuthoredBy": false }
 EOF
+} && mv -f "$cfg/settings.json.tmp.$$" "$cfg/settings.json"
 # Concurrency. Two limits:
 #  - per PROVIDER: the model's row in poolrun.models (`<model> <provider> <max jobs>`) names the provider whose free quota it spends and how many jobs at once it carries;
 #    jobs on one provider share its slots, so a slow or capped provider (nvidia: 40 RPM; cohere: 33 requests a day per key) never takes the slots of the others.
@@ -82,6 +85,7 @@ compute_total() {
 }
 lockdir=$HOME/.cache/fla-run; mkdir -p "$lockdir"
 key=''; total=${FLA_MAX_JOBS:-}
+slot_deadline=$(( $(date +%s) + minutes * 60 ))
 while :; do
   pfd=''
   for i in $(seq 1 "$pcap"); do
@@ -100,6 +104,7 @@ while :; do
     exec {pfd}>&-
   fi
   [ -n "${FLA_NOWAIT:-}" ] && exit 75   # EX_TEMPFAIL: no free slot, the caller (poolrun) goes on with the next model
+  [ "$(date +%s)" -ge "$slot_deadline" ] && { echo "fla-run: no free slot within ${minutes} minutes" >&2; exit 75; }
   sleep $(( (RANDOM % ${FLA_SLOT_JITTER:-5}) + ${FLA_SLOT_POLL:-3} ))   # a job waiting for a slot asks again after 3 to 7 s (tests shorten it)
 done
 cd "$dir"

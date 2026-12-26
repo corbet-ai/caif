@@ -61,6 +61,13 @@ gitwd=0; clean0=0
 if [ "$role" = draft ] && git -C "$workdir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   gitwd=1; [ -z "$(git -C "$workdir" status --porcelain)" ] && clean0=1
   case "$(realpath "$workdir")" in "$scratch"/*) ;; *) gitwd=0 ;; esac   # only ever roll back a throwaway copy (fla-run's draft rule)
+  # git reset --hard acts on the whole repository, not only the workdir: roll back only when the repo top and git dir are under scratch too
+  if [ "$gitwd" -eq 1 ]; then
+    top=$(git -C "$workdir" rev-parse --show-toplevel 2>/dev/null || true)
+    gd=$(git -C "$workdir" rev-parse --absolute-git-dir 2>/dev/null || true)
+    case "$(realpath -m "$top")" in "$scratch"/*) ;; *) gitwd=0 ;; esac
+    case "$(realpath -m "$gd")" in "$scratch"/*) ;; *) gitwd=0 ;; esac
+  fi
 fi
 # demotion: a model the pool refused as exhausted within the last POOLRUN_DEMOTE_SECS goes behind the others (still tried last, never dropped)
 healthf=$state/health; demote=${POOLRUN_DEMOTE_SECS:-600}
@@ -86,7 +93,7 @@ for m in "${list[@]}"; do
   case "$dead" in *",$m,"*) continue ;; esac
   left=$(( (deadline - $(date +%s)) / 60 )); [ "$left" -ge 1 ] || { rc=3; final=1; break; }
   echo "== $(date -u +%FT%TZ) try $m (${left} min left)" >> "$log"
-  set +e; FLA_NOWAIT=1 timeout --kill-after=30 "$(( deadline - $(date +%s) ))s" "${POOLRUN_FLARUN:-$here/fla-run}" "$role" "$m" "$workdir" "$brief" "$left" >"$out" 2>>"$log"; r=$?; set -e
+  set +e; FLA_NOWAIT=1 timeout --kill-after=60 "$(( deadline - $(date +%s) ))s" "${POOLRUN_FLARUN:-$here/fla-run}" "$role" "$m" "$workdir" "$brief" "$left" >"$out" 2>>"$log"; r=$?; set -e   # --kill-after=60, inner fla-run uses 30: the inner limit kills the worker first, this only guards it
   if [ "$r" -eq 75 ]; then busy=$((busy + 1)); echo "== $m: no free slot on its provider" >> "$log"; continue; fi
   case ",$tried," in *",$m,"*) ;; *) tried=${tried:+$tried,}$m; ntried=$((ntried + 1)) ;; esac
   tail -c 2000 "$out" >> "$log"
