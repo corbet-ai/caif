@@ -35,7 +35,7 @@ done
 brief=${1:-}; [ -s "$brief" ] || { echo "poolrun: brief file missing or empty" >&2; usage; }
 brief=$(realpath -- "$brief")   # fla-run changes into the workdir before it reads the brief: a relative path would not be found there
 case $role in read|research|draft) ;; *) echo "poolrun: bad role" >&2; exit 2 ;; esac
-[[ $minutes =~ ^[0-9]+$ ]] && [ "$minutes" -ge 1 ] || { echo "poolrun: --minutes must be a positive integer" >&2; exit 2; }
+[[ $minutes =~ ^[1-9][0-9]*$ ]] || { echo "poolrun: --minutes must be a positive integer" >&2; exit 2; }
 [ -n "$name" ] || { b=$(basename "$brief"); name=${b%.*}-$(date +%H%M%S); }
 [[ $name =~ ^[A-Za-z0-9._-]+$ ]] || { echo "poolrun: bad name" >&2; exit 2; }
 state=${POOLRUN_STATE:-$HOME/.local/state/poolrun}; mkdir -p "$state"

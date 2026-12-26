@@ -30,7 +30,7 @@ role=${1:?usage: fla-run <role> <model> <workdir> <prompt-file> [minutes]}
 model=${2:?model}; dir=${3:?workdir}; prompt=${4:?prompt-file}; minutes=${5:-20}
 [ -s "$prompt" ] || { echo "fla-run: $prompt is empty or missing" >&2; exit 1; }
 prompt=$(realpath -- "$prompt")
-[[ $minutes =~ ^[0-9]+$ ]] && [ "$minutes" -ge 1 ] || { echo "fla-run: --minutes must be a positive integer" >&2; exit 2; }
+[[ $minutes =~ ^[1-9][0-9]*$ ]] || { echo "fla-run: minutes must be a whole number from 1" >&2; exit 2; }
 case $role in
   read)     mode=plan;        tools='Read Grep Glob' ;;
   research) mode=plan;        tools='Read Grep Glob WebFetch' ;;

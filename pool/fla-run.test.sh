@@ -89,6 +89,7 @@ find "$dwarf" -mindepth 1 -delete; rmdir "$dwarf"
 "$here/fla-run" read ma "$t/work" "$t/brief" abc >/dev/null 2>&1; [ $? = 2 ] && ok "minutes abc: exit 2" || bad "minutes abc"
 "$here/fla-run" read ma "$t/work" "$t/brief" 1x >/dev/null 2>&1; [ $? = 2 ] && ok "minutes 1x: exit 2" || bad "minutes 1x"
 "$here/fla-run" read ma "$t/work" "$t/brief" -1 >/dev/null 2>&1; [ $? = 2 ] && ok "minutes -1: exit 2" || bad "minutes -1"
+"$here/fla-run" read ma "$t/work" "$t/brief" 08 >/dev/null 2>&1; [ $? = 2 ] && ok "minutes 08: exit 2" || bad "minutes 08"
 # 10. slot wait ends after minutes: exit 75 with one line on stderr. A fake date advances 20s per call, so 1 minute passes in a few loop turns.
 mkdir -p "$t/datebin"
 cat > "$t/datebin/date" <<'S'
