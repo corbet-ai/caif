@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 description = "Farm: free AI model allowance catalog and validator"
 publish = false
+# The worker scripts are not part of the library package.
+exclude = ["/pool"]
 
 [[bin]]
 name = "caif"

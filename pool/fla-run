@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# fla-run: one bounded, permission-enforced job on the FreeLLMAPI pool (not the Claude subscription).
+# Usage: fla-run <role> <model> <workdir> <prompt-file> [minutes]
+#   role read      plan mode: Claude Code itself refuses every edit and every non-read-only command (enforced, not prompted)
+#   role research  plan mode plus WebFetch; same enforcement
+#   role draft     edits only inside <workdir>, which must be a throwaway copy under POOL_SCRATCH_DIR; no shell at all
+# The answer goes to stdout (print mode, -p); a hard timeout (default 20 minutes) ends the job in any case.
+# Lean configuration: its own CLAUDE_CONFIG_DIR (no CLAUDE.md, no memory, no MCP servers), so every request stays small
+# and the pool's smaller providers can carry it. The pool key is fetched from FreeLLMAPI at start and lives only in this
+# process's environment. Pin a concrete model (no "auto"): a mid-run switch to another model is what made a worker drift.
+# Never give a pool job secrets or personal data: the providers see the prompt.
+# Settings: FLA_BASE_URL and CLAUDE_FLA_EMAIL / CLAUDE_FLA_PASSWORD, each also as <name>_COMMAND, from the environment
+# or the settings file named by POOL_SETTINGS (default ~/.config/cai/pool.sh); POOL_SCRATCH_DIR sets the scratch root.
+set -euo pipefail
+conf=${POOL_SETTINGS:-${XDG_CONFIG_HOME:-$HOME/.config}/cai/pool.sh}
+# shellcheck source=/dev/null
+if [ -f "$conf" ]; then . "$conf"; fi
+
+die() { echo "${0##*/}: $1" >&2; exit "${2:-2}"; }
+# value VAR: the value of VAR, else the output of the command in VAR_COMMAND.
+value() {
+  local direct=$1 command=$1_COMMAND
+  if [ -n "${!direct:-}" ]; then printf '%s' "${!direct}"
+  elif [ -n "${!command:-}" ]; then bash -c "${!command}"
+  else return 1; fi
+}
+need() { value "$1" || die "neither $1 nor ${1}_COMMAND gives a value"; }
+scratch=$(realpath -m "${POOL_SCRATCH_DIR:-/tmp/claude-$(id -u)}")
+role=${1:?usage: fla-run <role> <model> <workdir> <prompt-file> [minutes]}
+model=${2:?model}; dir=${3:?workdir}; prompt=${4:?prompt-file}; minutes=${5:-20}
+[ -s "$prompt" ] || { echo "fla-run: $prompt is empty or missing" >&2; exit 1; }
+case $role in
+  read)     mode=plan;        tools='Read Grep Glob' ;;
+  research) mode=plan;        tools='Read Grep Glob WebFetch' ;;
+  draft)    mode=acceptEdits; tools='Read Grep Glob Edit Write'
+            case "$(realpath "$dir")" in "$scratch"/*) ;; *) echo "fla-run: draft needs a throwaway workdir under POOL_SCRATCH_DIR (default /tmp/claude-<uid>)" >&2; exit 1 ;; esac ;;
+  *) echo "fla-run: role must be read, research or draft" >&2; exit 1 ;;
+esac
+base=$(need FLA_BASE_URL)
+# The pool key is fetched only once a provider slot is held (a job that waits or is told "busy" must not hammer the admin login: every client of the pool shares one
+# source address, and the admin routes have their own per-address limit).
+fetch_key() {
+  email=$(need CLAUDE_FLA_EMAIL); password=$(need CLAUDE_FLA_PASSWORD)
+  token=$(FLA_E=$email FLA_P=$password python3 -I -c 'import json,os; print(json.dumps({"email":os.environ["FLA_E"],"password":os.environ["FLA_P"]}))' \
+    | curl -fs -m 15 -H 'content-type: application/json' --data @- "$base/api/auth/login" \
+    | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+  unset email password
+  key=$(printf 'authorization: Bearer %s\n' "$token" | curl -fs -m 15 -H @- "$base/api/settings/api-key" \
+    | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["apiKey"])')
+  unset token
+}
+cfg=$HOME/.config/fla-run; mkdir -p "$cfg"; chmod 700 "$cfg"
+# deny list on top of the mode: belt and braces for anything the mode might let through
+cat > "$cfg/settings.json" <<'EOF'
+{ "permissions": { "deny": ["Bash", "NotebookEdit", "Task", "WebSearch"] },
+  "enableAllProjectMcpServers": false, "includeCoAuthoredBy": false }
+EOF
+# Concurrency. Two limits:
+#  - per PROVIDER: the model's row in poolrun.models (`<model> <provider> <max jobs>`) names the provider whose free quota it spends and how many jobs at once it carries;
+#    jobs on one provider share its slots, so a slow or capped provider (nvidia: 40 RPM; cohere: 33 requests a day per key) never takes the slots of the others.
+#    A model without a row is its own provider with FLA_MAX_JOBS_PER_PROVIDER slots (default 4).
+#  - in TOTAL: FLA_MAX_JOBS, default the pool's own proxy limit (X-RateLimit-Limit, requests a minute shared by every client of the pool)
+#    divided by 15 requests a minute per worker (measured about 13), at most FLA_MAX_JOBS_CAP (default 24); 2 when the pool does not say.
+# FLA_NOWAIT=1 (set by poolrun): instead of waiting for a slot, exit 75. A job takes one provider slot and one total slot, released when it ends (the flock is inherited through exec). No hoarding: a job that holds a provider slot but finds
+# no total slot lets the provider slot go and asks again, so two orders of waiting can never block each other.
+models_file=${POOLRUN_MODELS:-$(dirname "$(readlink -f "$0")")/poolrun.models}
+prov=$model; pcap=${FLA_MAX_JOBS_PER_PROVIDER:-4}
+if [ -r "$models_file" ]; then
+  row=$(grep -v '^[[:space:]]*\(#\|$\)' "$models_file" | awk -v m="$model" '$1==m {print $2, $3; exit}')
+  if [ -n "$row" ]; then set -- $row; [ -n "${1:-}" ] && prov=$1; [[ ${2:-} =~ ^[0-9]+$ ]] && pcap=$2; fi
+fi
+[[ $prov =~ ^[A-Za-z0-9._-]+$ ]] || prov=$(printf '%s' "$prov" | tr -c 'A-Za-z0-9._-' _)
+compute_total() {
+  lim=$(printf 'authorization: Bearer %s\n' "$key" | curl -s -m 10 -A curl/8 -H @- -D - -o /dev/null "$base/v1/models" | tr -d '\r' | awk 'tolower($1)=="x-ratelimit-limit:" {print $2; exit}') || lim=''   # a failed probe (pipefail) means "the pool did not say": 2 jobs
+  case $lim in
+    '' | *[!0-9]*) total=2 ;;
+    0) total=${FLA_MAX_JOBS_CAP:-24} ;;
+    *) total=$(( lim / 15 ))
+       if [ "$total" -lt 1 ]; then total=1; fi
+       if [ "$total" -gt "${FLA_MAX_JOBS_CAP:-24}" ]; then total=${FLA_MAX_JOBS_CAP:-24}; fi ;;
+  esac
+}
+lockdir=$HOME/.cache/fla-run; mkdir -p "$lockdir"
+key=''; total=${FLA_MAX_JOBS:-}
+while :; do
+  pfd=''
+  for i in $(seq 1 "$pcap"); do
+    exec {pfd}>"$lockdir/p.$prov.$i"
+    flock -n "$pfd" && break
+    exec {pfd}>&-; pfd=''
+  done
+  if [ -n "$pfd" ]; then
+    [ -n "$key" ] || fetch_key
+    [ -n "$total" ] || compute_total
+    for i in $(seq 1 "$total"); do
+      exec {slotfd}>"$lockdir/all.$i"
+      flock -n "$slotfd" && break 2
+      exec {slotfd}>&-
+    done
+    exec {pfd}>&-
+  fi
+  [ -n "${FLA_NOWAIT:-}" ] && exit 75   # EX_TEMPFAIL: no free slot, the caller (poolrun) goes on with the next model
+  sleep $(( (RANDOM % ${FLA_SLOT_JITTER:-5}) + ${FLA_SLOT_POLL:-3} ))   # a job waiting for a slot asks again after 3 to 7 s (tests shorten it)
+done
+cd "$dir"
+# WebFetch is a deferred tool in current Claude Code: pool models do not discover it on their own, so say it
+hint=''
+[ "$role" = research ] && hint='FIRST ACTION, before anything else: call the tool ToolSearch with the query "select:WebFetch". WebFetch only becomes callable after that. If any call says a tool is not available, call ToolSearch with "select:<that tool>" and retry; never answer with a tool error.
+
+'
+# The variables the credentials came from do not reach the worker.
+unset CLAUDE_FLA_EMAIL CLAUDE_FLA_PASSWORD CLAUDE_FLA_EMAIL_COMMAND CLAUDE_FLA_PASSWORD_COMMAND
+export ANTHROPIC_AUTH_TOKEN=$key
+exec timeout --kill-after=30 "${minutes}m" env -u ANTHROPIC_API_KEY CKG_PROFILE=free-provider CLAUDE_CONFIG_DIR="$cfg" ANTHROPIC_BASE_URL="$base" \
+  ANTHROPIC_MODEL="$model" ANTHROPIC_DEFAULT_HAIKU_MODEL="$model" ANTHROPIC_DEFAULT_SONNET_MODEL="$model" \
+  ANTHROPIC_DEFAULT_OPUS_MODEL="$model" CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 ${NODE_EXTRA_CA_CERTS:+NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS"} \
+  claude -p --permission-mode "$mode" --allowedTools $tools ToolSearch --strict-mcp-config < <(printf '%s' "$hint"; cat "$prompt")

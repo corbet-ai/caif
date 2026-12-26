@@ -9,6 +9,8 @@ Keep entries current by updating `limits`, `expires`, and `read_on` when a provi
 Validate all edits offline with `cargo test` from the repository root.
 Sources tracked: `mnfst/awesome-free-llm-apis`, `ClawLabsAI/free-ai-models`, and `tashfeenahmed/freellmapi`.
 
+The `pool/` folder holds the worker scripts that run bounded jobs on a FreeLLMAPI pool (`fla-run`, `poolrun`, `fla-worker`); see `pool/README.md`.
+
 ## Command
 
 `caif farm [--kind TAG] [--json]` lists allowances from `farm.toml`, optionally

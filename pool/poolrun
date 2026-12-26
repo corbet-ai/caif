@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# poolrun: one unattended worker on the free-model pool, called like creditrun (brief file in, report + cost line out).
+# Usage: poolrun [--name N] [--role read|research|draft] [--workdir DIR] [--minutes M] [--model ID[,ID...]] [--exit-file F] BRIEF_FILE
+#   --name       run name (letters, digits, . _ -); default: brief stem + timestamp
+#   --role       fla-run role (default read; draft needs a throwaway workdir under POOL_SCRATCH_DIR)
+#   --workdir    working directory of the worker (default: a fresh empty dir under POOL_SCRATCH_DIR)
+#   --minutes    ONE time limit for the whole run, all fallbacks together (default 20)
+#   --model      comma list tried in order; default: the lines of poolrun.models next to this script (the step-1 ranking)
+#   --exit-file  JSON file written last: {name, model, exit, tried, seconds, retry_after, workdir}; default ~/.local/state/poolrun/<name>.exit
+# Output: the report (the worker's answer) on stdout; the log of every attempt in ~/.local/state/poolrun/<name>.log; one line on
+# stderr like creditrun: "poolrun: <name> model=<id> cost_usd=0.0000 turns=n/a exit=ok|error". Exit 0 ok, 1 every model failed,
+# 2 usage, 3 time limit (the limit also covers the wait for fla-run's job slot), 4 POOL EXHAUSTED: every model tried was refused by the pool as
+# exhausted, rate limited or on cooldown (not a fault of the work: retry later or use another route; the exit file then carries retry_after, the
+# seconds until the soonest reset the pool named, 0 when it named none). Order: the list order, except that a model refused as exhausted
+# within the last POOLRUN_DEMOTE_SECS (default 600) goes to the end (state file <state>/health, one line "epoch model ok|exhausted|fail"), so
+# parallel workers do not all start on a model the pool has just run dry. Fallback: a model that is exhausted, rate limited, unavailable or
+# returns nothing is skipped to the next one, started fresh; a pinned model is never switched mid-run (fla-run is started once per model). In a git
+# workdir of the draft role a failed attempt's edits are rolled back first when the workdir was clean at the start. No secret is read here: fla-run
+# fetches the key.
+set -euo pipefail
+conf=${POOL_SETTINGS:-${XDG_CONFIG_HOME:-$HOME/.config}/cai/pool.sh}
+# shellcheck source=/dev/null
+if [ -f "$conf" ]; then . "$conf"; fi
+scratch=$(realpath -m "${POOL_SCRATCH_DIR:-/tmp/claude-$(id -u)}")
+here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+role=read; minutes=20; models=""; name=""; workdir=""; exitfile=""
+usage() { sed -n '2,3p' "$0" >&2; exit 2; }
+while [ $# -gt 1 ]; do
+  case $1 in
+    --name) name=$2; shift 2 ;; --role) role=$2; shift 2 ;; --workdir) workdir=$2; shift 2 ;;
+    --minutes) minutes=$2; shift 2 ;; --model) models=$2; shift 2 ;; --exit-file) exitfile=$2; shift 2 ;;
+    *) usage ;;
+  esac
+done
+brief=${1:-}; [ -s "$brief" ] || { echo "poolrun: brief file missing or empty" >&2; usage; }
+brief=$(realpath -- "$brief")   # fla-run changes into the workdir before it reads the brief: a relative path would not be found there
+case $role in read|research|draft) ;; *) echo "poolrun: bad role" >&2; exit 2 ;; esac
+[[ $minutes =~ ^[0-9]+$ ]] && [ "$minutes" -ge 1 ] || { echo "poolrun: --minutes must be a positive integer" >&2; exit 2; }
+[ -n "$name" ] || { b=$(basename "$brief"); name=${b%.*}-$(date +%H%M%S); }
+[[ $name =~ ^[A-Za-z0-9._-]+$ ]] || { echo "poolrun: bad name" >&2; exit 2; }
+state=${POOLRUN_STATE:-$HOME/.local/state/poolrun}; mkdir -p "$state"
+log=$state/$name.log; : > "$log"; exitfile=${exitfile:-$state/$name.exit}
+if [ -z "$workdir" ]; then mkdir -p "$scratch"; workdir=$(mktemp -d "$scratch/poolrun.XXXXXX"); fi
+if [ -z "$models" ]; then
+  models=$(grep -v '^[[:space:]]*\(#\|$\)' "${POOLRUN_MODELS:-$here/poolrun.models}" | awk '{print $1}' | paste -sd, -)
+fi
+[ -n "$models" ] || { echo "poolrun: no model" >&2; exit 2; }
+start=$(date +%s); deadline=$((start + minutes * 60)); tried=""; used=""; rc=1; out=$(mktemp "$state/$name.out.XXXXXX")
+trap 'rm -f "$out"' EXIT
+# A refusal is the pool's or the client's error text AS the answer: short, or starting with "API Error". A long report that only mentions
+# "rate limit" (a docs check of a repository about rate limits) is an answer, never a refusal.
+refused() { [ "$(wc -c <"$out")" -lt 800 ] && grep -qiE 'all models exhausted|rate.?limit|rate_limit_exceeded|model_not_found|API Error|overloaded|no_key|cooldown' "$out" && return 0; head -n1 "$out" | grep -qi '^API Error'; }
+# exhausted(): the refusal says the pool or the provider ran dry (as opposed to an unknown model or a transport error); only a short answer counts, like refused()
+exhausted() { [ "$(wc -c <"$out")" -lt 800 ] && grep -qiE 'exhausted|rate.?limit|rate_limit_exceeded|cooldown|usage limit|too many requests|\b429\b' "$out"; }
+# retry_secs(): the soonest reset the refusal names ("Soonest reset ~23h", "Soonest cooldown reset ~87s", "reset ~2m"), in seconds; 0 when none
+retry_secs() { local n u; n=$(grep -oiE 'reset[^~]*~[0-9]+[smhd]' "$out" | head -n1 | grep -oE '[0-9]+[smhd]$') || true; [ -n "${n:-}" ] || { echo 0; return; }
+  u=${n: -1}; n=${n%?}; case $u in s) echo "$n" ;; m) echo $((n * 60)) ;; h) echo $((n * 3600)) ;; d) echo $((n * 86400)) ;; esac; }
+# draft role in a git workdir: a failed attempt may have left half its edits; the next model starts from the same state as the first
+# (only restorable when the workdir was clean at the start; otherwise the chain stops, never a second model on top of a half edit)
+gitwd=0; clean0=0
+if [ "$role" = draft ] && git -C "$workdir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  gitwd=1; [ -z "$(git -C "$workdir" status --porcelain)" ] && clean0=1
+  case "$(realpath "$workdir")" in "$scratch"/*) ;; *) gitwd=0 ;; esac   # only ever roll back a throwaway copy (fla-run's draft rule)
+fi
+# demotion: a model the pool refused as exhausted within the last POOLRUN_DEMOTE_SECS goes behind the others (still tried last, never dropped)
+healthf=$state/health; demote=${POOLRUN_DEMOTE_SECS:-600}
+if [ -s "$healthf" ] && [ "$demote" -gt 0 ]; then
+  now=$(date +%s); front=""; back=""
+  IFS=, read -r -a pre <<<"$models"
+  for m in "${pre[@]}"; do
+    last=$(awk -v m="$m" '$2==m {s=$3; t=$1} END {if (s=="exhausted") print t}' "$healthf")
+    if [ -n "$last" ] && [ $((now - last)) -lt "$demote" ]; then back=${back:+$back,}$m; else front=${front:+$front,}$m; fi
+  done
+  models=${front:+$front${back:+,}}$back
+fi
+note_health() { printf '%s %s %s\n' "$(date +%s)" "$1" "$2" >> "$healthf" 2>/dev/null || true; }
+IFS=, read -r -a list <<<"$models"
+nexh=0; ntried=0; retry=0; stopped=0
+# One pass tries the list in order. fla-run is asked not to wait for a job slot (FLA_NOWAIT: exit 75 when the model's provider has no free slot or the total is
+# reached): a model whose provider is full is skipped at once, so a worker spreads over the providers instead of queueing behind the first one. When a whole pass found
+# only busy providers, the next pass starts a few seconds later; the one time limit still ends it (exit 3).
+final=0; dead=","; exhl=","   # models that gave a verdict (refused or failed) are never asked again in this run; exhl = those refused as exhausted
+while [ "$final" -eq 0 ]; do
+busy=0
+for m in "${list[@]}"; do
+  case "$dead" in *",$m,"*) continue ;; esac
+  left=$(( (deadline - $(date +%s)) / 60 )); [ "$left" -ge 1 ] || { rc=3; final=1; break; }
+  echo "== $(date -u +%FT%TZ) try $m (${left} min left)" >> "$log"
+  set +e; FLA_NOWAIT=1 timeout --kill-after=30 "$(( deadline - $(date +%s) ))s" "${POOLRUN_FLARUN:-$here/fla-run}" "$role" "$m" "$workdir" "$brief" "$left" >"$out" 2>>"$log"; r=$?; set -e
+  if [ "$r" -eq 75 ]; then busy=$((busy + 1)); echo "== $m: no free slot on its provider" >> "$log"; continue; fi
+  case ",$tried," in *",$m,"*) ;; *) tried=${tried:+$tried,}$m; ntried=$((ntried + 1)) ;; esac
+  tail -c 2000 "$out" >> "$log"
+  if [ "$r" -eq 0 ] && [ -s "$out" ] && ! refused; then
+    rc=0; used=$m; note_health "$m" ok; final=1; break
+  fi
+  dead="$dead$m,"
+  if [ -s "$out" ] && exhausted; then
+    exhl="$exhl$m,"; nexh=$((nexh + 1)); note_health "$m" exhausted
+    rs=$(retry_secs); if [ "$rs" -gt 0 ] && { [ "$retry" -eq 0 ] || [ "$rs" -lt "$retry" ]; }; then retry=$rs; fi
+  else
+    note_health "$m" fail
+  fi
+  if [ "$r" -eq 124 ] || [ "$r" -eq 137 ]; then rc=3; final=1; echo "== $m hit the time limit" >> "$log"; break; fi
+  if [ "$gitwd" -eq 1 ] && [ -n "$(git -C "$workdir" status --porcelain)" ]; then
+    if [ "$clean0" -eq 1 ]; then
+      git -C "$workdir" reset -q --hard && git -C "$workdir" clean -fdq; echo "== $m left edits: workdir restored" >> "$log"
+    else
+      echo "== $m left edits in a workdir that was dirty at the start: no further model" >> "$log"; stopped=1; final=1; break
+    fi
+  fi
+  echo "== $m failed (exit $r), next" >> "$log"
+done
+# a pass that ended without a verdict because providers were busy: look again soon; any other end of the pass is final
+if [ "$final" -eq 0 ]; then
+  if [ "$busy" -gt 0 ]; then [ "$(( deadline - $(date +%s) ))" -gt 6 ] && sleep 4 || { rc=3; final=1; }; else final=1; fi
+fi
+done
+# every model of the list was tried and refused as exhausted: the pool is dry, not the work wrong (a run ended by the time limit stays 3, one stopped by a half edit stays 1)
+[ "$rc" -eq 1 ] && [ "$stopped" -eq 0 ] && [ "$nexh" -gt 0 ] && [ "$nexh" -eq "${#list[@]}" ] && rc=4
+[ "$rc" -eq 0 ] && cat "$out"
+secs=$(( $(date +%s) - start ))
+printf '{"name":"%s","model":"%s","exit":%s,"tried":"%s","seconds":%s,"retry_after":%s,"workdir":"%s"}\n' "$name" "$used" "$rc" "$tried" "$secs" "$retry" "$workdir" > "$exitfile.tmp"; mv "$exitfile.tmp" "$exitfile"
+echo "poolrun: $name model=${used:-none} cost_usd=0.0000 turns=n/a exit=$([ "$rc" -eq 0 ] && echo ok || echo error)" >&2
+exit "$rc"

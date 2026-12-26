@@ -1,0 +1,12 @@
+# Models in preference order for unattended work, with the provider whose quota each spends
+# and how many jobs it carries at once. Columns: <pool model id> <provider> <parallel jobs>;
+# poolrun reads column 1, fla-run reads columns 2 and 3. Jobs of models that share a provider
+# name share its slots. Names are the pool's own /v1/models ids; fla-run pins them.
+# The caps were measured with poolprobe (parallel tool round trips against a FreeLLMAPI pool):
+# gpt-oss-120b is last because its route's per-minute token cap sits below one agent request;
+# north-mini-code is next to last because its row allows few requests a day per key.
+deepseek-aideepseek-v4.1-flash-1017   modelscope  5
+nemotron-3.5-lightning                nemotron    6
+agnes-2.5-flash                       agnes       8
+north-mini-code                       cohere      2
+gpt-oss-120b                          groq        1

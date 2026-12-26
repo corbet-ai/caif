@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Start a Claude Code worker session that runs on a FreeLLMAPI pool (a free-tier LLM pool
+# with an OpenAI-style address) instead of the Claude subscription. The worker is an interactive `claude`
+# session inside tmux, so another session can reach it as a peer session with SendMessage.
+# Usage: fla-worker <name> [workdir] [model] [--prompt-file FILE]   (model defaults to "auto")
+#        fla-worker send <name> <file>   type the file's text into the worker as its next prompt
+#        fla-worker wait <name> <file> [secs]   block until the worker has written <file> (set FLA_RESULT=<file> on start/send)
+#        fla-worker tail <name> [lines]  show the end of the worker's screen
+#        fla-worker kill <name>          end the worker's tmux session (by name only)
+# HOW A WORKER IS REACHED: a peer message (SendMessage) is only drained when the receiving session makes its
+# next tool round. A worker that sits idle at its prompt makes none, so a SendMessage to it is NEVER read. The two reliable ways
+# are: pass the task as the initial prompt (--prompt-file) so the worker starts working at once, and `fla-worker send` for every
+# later instruction (it pastes the text into the pane, which is what a human would do). The ANSWER: a worker's SendMessage reaches the
+# session it names (the caller's own record name, added as a trailer), but a SUBAGENT/teammate caller shares that session with its parent
+# conversation and does not see the message itself. The reliable return path is a file: set FLA_RESULT=<file>, the trailer tells the worker to
+# write its report there as its last action, and `fla-worker wait` blocks on it. Always review the worker's diff; it is a weaker model.
+# The unified API key is fetched at start from FreeLLMAPI itself (admin login from the
+# CLAUDE_FLA_EMAIL / CLAUDE_FLA_PASSWORD settings), held only in the tmux session's
+# environment, never written to disk or argv. Endpoint: FLA_BASE_URL (required; see README.md).
+# If the endpoint uses a private CA, NODE_EXTRA_CA_CERTS names the bundle Node trusts.
+set -euo pipefail
+conf=${POOL_SETTINGS:-${XDG_CONFIG_HOME:-$HOME/.config}/cai/pool.sh}
+# shellcheck source=/dev/null
+if [ -f "$conf" ]; then . "$conf"; fi
+
+die() { echo "${0##*/}: $1" >&2; exit "${2:-2}"; }
+# value VAR: the value of VAR, else the output of the command in VAR_COMMAND.
+value() {
+  local direct=$1 command=$1_COMMAND
+  if [ -n "${!direct:-}" ]; then printf '%s' "${!direct}"
+  elif [ -n "${!command:-}" ]; then bash -c "${!command}"
+  else return 1; fi
+}
+need() { value "$1" || die "neither $1 nor ${1}_COMMAND gives a value"; }
+# The name other Claude sessions know the CALLER by (the session record of the nearest ancestor claude process):
+# a worker can only SendMessage to a session by that name, not to a team/agent name.
+caller_name() {
+  local p=$$ f
+  while [ "$p" -gt 1 ]; do
+    f=$HOME/.claude/sessions/$p.json
+    if [ -f "$f" ]; then jq -r '.name // empty' "$f"; return 0; fi
+    p=$(ps -o ppid= -p "$p" | tr -d ' ')
+  done
+}
+# prompt text = the file + a trailer telling the worker where to answer
+with_trailer() {
+  local out; out=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/fla-prompt.XXXXXX"); chmod 600 "$out"
+  { cat "$1"; local c; c=$(caller_name || true)
+    if [ -n "${FLA_RESULT:-}" ]; then
+      printf '\n\n(When you are done, write your final report to the file %s (create it LAST, as the very last action), then stop. Do not ask questions first.)\n' "$FLA_RESULT"
+    elif [ -n "$c" ]; then
+      printf '\n\n(When you are done, answer with the SendMessage tool to the session named "%s", then stop. Do not ask questions first.)\n' "$c"
+    fi; } > "$out"
+  printf '%s' "$out"
+}
+case ${1:-} in
+  send)
+    n=${2:?usage: fla-worker send <name> <file>}; f=${3:?usage: fla-worker send <name> <file>}
+    tmux has-session -t "fla-$n" 2>/dev/null || { echo "fla-worker: no session fla-$n" >&2; exit 1; }
+    [ -s "$f" ] || { echo "fla-worker: $f is empty or missing" >&2; exit 1; }
+    buf="fla-send-$n-$$"; tf=$(with_trailer "$f")
+    tmux load-buffer -b "$buf" "$tf"; rm -f "$tf"
+    # bracketed paste keeps newlines inside the one prompt; Enter submits it (queued by Claude Code when the worker is busy)
+    tmux paste-buffer -p -d -b "$buf" -t "fla-$n"
+    sleep 1
+    tmux send-keys -t "fla-$n" Enter
+    echo "fla-worker: sent $(wc -c < "$f") bytes to fla-$n"
+    exit 0 ;;
+  wait)
+    # fla-worker wait <name> <result-file> [seconds]: block until the worker has written the file (FLA_RESULT=<file> when sending/starting)
+    n=${2:?usage: fla-worker wait <name> <result-file> [seconds]}; rf=${3:?usage: fla-worker wait <name> <result-file> [seconds]}; t=${4:-1800}
+    end=$(( $(date +%s) + t ))
+    while [ ! -s "$rf" ]; do
+      tmux has-session -t "fla-$n" 2>/dev/null || { echo "fla-worker: session fla-$n is gone and $rf was not written" >&2; exit 1; }
+      [ "$(date +%s)" -lt "$end" ] || { echo "fla-worker: timeout, no $rf after ${t}s" >&2; exit 2; }
+      sleep 5
+    done
+    echo "fla-worker: $rf written"; exit 0 ;;
+  tail)
+    n=${2:?usage: fla-worker tail <name> [lines]}; tmux capture-pane -t "fla-$n" -p -S -200 | grep -v '^$' | tail -"${3:-40}"; exit 0 ;;
+  kill)
+    n=${2:?usage: fla-worker kill <name>}
+    tmux kill-session -t "fla-$n" && echo "fla-worker: closed fla-$n"
+    exit 0 ;;
+esac
+name=${1:?usage: fla-worker <name> [workdir] [model] [--prompt-file FILE]}
+dir=${2:-$HOME}
+model=${3:-auto}
+promptfile=""
+if [ "${4:-}" = "--prompt-file" ]; then
+  promptfile=${5:?--prompt-file needs a file}
+  [ -s "$promptfile" ] || { echo "fla-worker: $promptfile is empty or missing" >&2; exit 1; }
+  promptfile=$(with_trailer "$promptfile")
+fi
+base=$(need FLA_BASE_URL)
+curl -fs -m 5 "$base/api/ping" >/dev/null || { echo "fla-worker: $base not reachable" >&2; exit 1; }
+email=$(need CLAUDE_FLA_EMAIL); password=$(need CLAUDE_FLA_PASSWORD)
+token=$(FLA_E=$email FLA_P=$password python3 -I -c 'import json,os; print(json.dumps({"email":os.environ["FLA_E"],"password":os.environ["FLA_P"]}))' \
+  | curl -fs -m 15 -H 'content-type: application/json' --data @- "$base/api/auth/login" \
+  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["token"])')
+unset email password
+key=$(printf 'authorization: Bearer %s\n' "$token" | curl -fs -m 15 -H @- "$base/api/settings/api-key" \
+  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["apiKey"])')
+unset token
+# First-run dialogs of Claude Code are per PROJECT (trust is only inherited up to the git root; the
+# external-CLAUDE.md-imports approval is not inherited at all), so a worker that must never stop on
+# one gets its working directory (and git root) answered in ~/.claude.json before it starts.
+keys=("$(realpath "$dir")")
+root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || true); [ -z "$root" ] || keys+=("$(realpath "$root")")
+state=$HOME/.claude.json; [ -e "$state" ] || { echo '{}' > "$state"; chmod 600 "$state"; }
+new=$(jq --argjson keys "$(printf '%s\n' "${keys[@]}" | jq -R . | jq -s .)" 'reduce $keys[] as $k (.;
+  .projects[$k] += {hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: true, hasClaudeMdExternalIncludesWarningShown: true})' "$state") \
+  || new=""
+if [ -n "$new" ] && [ "$new" != "$(jq . "$state")" ]; then
+  printf '%s\n' "$new" > "$state.fla.tmp" && chmod 600 "$state.fla.tmp" && mv "$state.fla.tmp" "$state"
+fi
+session="fla-$name"
+# If the endpoint's certificate comes from a private CA, Claude Code is Node-based and
+# only trusts it through NODE_EXTRA_CA_CERTS, so pass it into the session when it is set.
+ca=(); [ -z "${NODE_EXTRA_CA_CERTS:-}" ] || ca=(-e "NODE_EXTRA_CA_CERTS=$NODE_EXTRA_CA_CERTS")
+# The variables the credentials came from do not reach the tmux session.
+unset CLAUDE_FLA_EMAIL CLAUDE_FLA_PASSWORD CLAUDE_FLA_EMAIL_COMMAND CLAUDE_FLA_PASSWORD_COMMAND
+# The whole command goes to tmux on standard input: arguments of the call that starts the tmux server stay readable in
+# the process list as long as the server lives, and one of them is the key.
+q() { local v; for v in "$@"; do printf " '%s'" "${v//\'/\'\\\'\'}"; done; }
+{
+  printf 'new-session -d'
+  q -s "$session" -c "$dir" "${ca[@]}" \
+    -e "ANTHROPIC_BASE_URL=$base" -e "ANTHROPIC_AUTH_TOKEN=$key" \
+    -e "ANTHROPIC_MODEL=$model" -e "ANTHROPIC_DEFAULT_HAIKU_MODEL=$model" \
+    -e "ANTHROPIC_DEFAULT_SONNET_MODEL=$model" -e "ANTHROPIC_DEFAULT_OPUS_MODEL=$model" \
+    -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+    "claude --strict-mcp-config --settings '{\"env\":{\"CKG_PROFILE\":\"free-provider\"}}' --permission-mode bypassPermissions${promptfile:+ \"\$(cat $(printf '%q' "$promptfile"))\"}"
+  printf '\n'
+} | tmux start-server \; source-file - || die "tmux did not start the session" 1
+tmux has-session -t "=$session" 2>/dev/null || die "the session $session ended at once" 1
+unset key
+# the shell tmux starts reads the prompt file within a moment; remove the temporary copy afterwards
+[ -z "$promptfile" ] || { sleep 3; rm -f "$promptfile"; }
+echo "fla-worker: started tmux session $session (model $model, endpoint $base)"
