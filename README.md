@@ -32,6 +32,20 @@ The reference day defaults to the system UTC date. Set `CAIF_TODAY=YYYY-MM-DD`
 to override it (an invalid value is an error). The check is offline: it reads
 only the catalog and never contacts the network.
 
+## Colab GPU rounds (`caif colab`)
+
+`caif colab run --go TEXT --gpu KIND --max-minutes N [--out DIR]
+[--with SRC:DEST]... JOBFOLDER` requests one Colab GPU through Google's
+own `colab` tool, runs one job folder there, fetches its output, and
+always releases the GPU. Nothing is booked without a person's explicit
+go for this very run: the go is written to a journal before anything is
+requested and is never accepted twice. `--max-minutes` is required and
+is a hard limit, and no GPU is requested when the unit balance is zero
+or cannot be read. `caif colab usage`, `sessions`, `stop NAME`, `login`,
+and `logout` look at the balance and sessions or stop one; nothing here
+buys units. See `colab/README.md` for use, the exit codes, and the jobs
+in `colab/jobs/`.
+
 ## Checks and releases
 
 The checks in `.ci/ccid.toml` (`fmt`, `clippy`, `test`) run in CI on every

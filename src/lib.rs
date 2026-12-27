@@ -2,6 +2,8 @@
 //!
 //! Tools ask for a bucket (kind and tier), never a model; free and local sources first.
 
+#![forbid(unsafe_code)]
+
 use std::collections::HashSet;
 use std::path::Path;
 

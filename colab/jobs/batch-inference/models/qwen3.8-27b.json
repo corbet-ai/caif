@@ -1,0 +1,7 @@
+{
+  "model": "RedHatAI/Qwen3.8-27B-INT4",
+  "revision": "23af0959d2c3a48290e57392f450dfcdce98246f",
+  "min_gpu_gib": 21,
+  "max_model_len": 8192,
+  "thinking": false
+}

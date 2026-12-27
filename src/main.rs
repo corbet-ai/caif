@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -5,6 +7,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 
+mod colab;
 mod table;
 
 /// Free AI model allowance catalog.
@@ -35,6 +38,57 @@ enum Cmd {
         #[arg(long, default_value_t = 90)]
         max_age_days: u32,
     },
+    /// Run one bounded job on a Colab GPU (needs a person's explicit go
+    /// for this very run), or look at usage and sessions.
+    Colab {
+        #[command(subcommand)]
+        command: ColabCmd,
+    },
+}
+
+#[derive(Subcommand)]
+enum ColabCmd {
+    /// Run one job folder on a requested GPU, fetch its output, and
+    /// always release the GPU. Nothing is booked without --go.
+    Run {
+        /// The person's own words for this very run. One go counts for
+        /// one run only and is never accepted a second time.
+        #[arg(long, required = true)]
+        go: String,
+        /// GPU kind to request (T4, L4, A100, G4, H100).
+        #[arg(long, default_value = "T4")]
+        gpu: String,
+        /// Hard limit for the whole round in minutes (required, max 720).
+        /// Releasing the GPU comes on top of this limit.
+        #[arg(long = "max-minutes", required = true)]
+        max_minutes: f64,
+        /// Shorten the limit so the usage rate shown cannot use more
+        /// units than this.
+        #[arg(long = "max-units")]
+        max_units: Option<f64>,
+        /// Result folder, reused to continue an earlier output.
+        #[arg(long)]
+        out: Option<PathBuf>,
+        /// Copy a file into the job folder as SRC:DEST (DEST optional).
+        #[arg(long = "with", value_name = "SRC:DEST")]
+        with: Vec<String>,
+        /// Folder containing job.py.
+        job: PathBuf,
+    },
+    /// Print the compute-unit balance. Changes nothing else.
+    Usage,
+    /// List sessions on the account.
+    Sessions,
+    /// Stop a session by name or endpoint, and verify it is gone.
+    Stop {
+        /// Session name or endpoint.
+        name: String,
+    },
+    /// Sign in (forwards to the tool's usage command, which starts the
+    /// sign-in flow and then prints the balance).
+    Login,
+    /// Remove the sign-in token.
+    Logout,
 }
 
 fn run_cli(cli: Cli) -> Result<ExitCode> {
@@ -95,6 +149,33 @@ fn run_cli(cli: Cli) -> Result<ExitCode> {
                     &rows
                 )
             );
+        }
+        Cmd::Colab { command } => {
+            let code = match command {
+                ColabCmd::Run {
+                    go,
+                    gpu,
+                    max_minutes,
+                    max_units,
+                    out,
+                    with,
+                    job,
+                } => colab::run(colab::RunArgs {
+                    go,
+                    gpu,
+                    max_minutes,
+                    max_units,
+                    out,
+                    with,
+                    job,
+                }),
+                ColabCmd::Usage => colab::usage(),
+                ColabCmd::Sessions => colab::sessions_cmd(),
+                ColabCmd::Stop { name } => colab::stop(&name),
+                ColabCmd::Login => colab::login(),
+                ColabCmd::Logout => colab::logout(),
+            };
+            return Ok(ExitCode::from((code & 0xff) as u8));
         }
     }
     Ok(ExitCode::SUCCESS)

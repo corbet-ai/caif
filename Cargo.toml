@@ -5,8 +5,8 @@ edition = "2024"
 license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
 description = "Farm: free AI model allowance catalog and validator"
 publish = false
-# The worker scripts are not part of the library package.
-exclude = ["/pool"]
+# The worker scripts and the Colab jobs are not part of the library package.
+exclude = ["/pool", "/colab"]
 
 [[bin]]
 name = "caif"
@@ -15,8 +15,16 @@ path = "src/main.rs"
 [dependencies]
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
+# New for `caif colab`:
+# - flate2/tar: build the gzipped job archive and unpack results safely
+#   (paths checked by hand, links refused) without a system tar binary.
+# - signal-hook: notice Ctrl-C/SIGTERM/SIGHUP from safe Rust so the GPU
+#   release still runs afterwards.
+flate2 = "1.1"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+signal-hook = "0.3"
+tar = "0.4"
 toml = "1.2.3"
 
 [dev-dependencies]
