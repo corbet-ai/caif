@@ -19,6 +19,7 @@ S
 cat > "$t/bin/claude" <<'S'
 #!/usr/bin/env bash
 [ -n "${STUB_ARGS:-}" ] && printf '%s\n' "$*" >> "$STUB_ARGS"
+[ -n "${STUB_STDIN:-}" ] && cat > "$STUB_STDIN"
 echo "$ANTHROPIC_MODEL start $(date +%s.%N)" >> "$STUB_LOG"
 sleep "${STUB_SLEEP:-2}"
 echo "$ANTHROPIC_MODEL end $(date +%s.%N)" >> "$STUB_LOG"
@@ -80,9 +81,9 @@ FLA_NOWAIT=1 "$here/fla-run" read ma "$t/work" "$t/brief" 2 >/dev/null 2>&1; rcf
 # 8. draft: no Edit/Write in --allowedTools, mode acceptEdits; a relative prompt file is found after cd
 dwarf=$(mktemp -d "$scratch/flarun-draft.XXXXXX")
 printf 'do it\n' > "$t/relbrief.md"
-: > "$t/args"
-( cd "$t" && STUB_SLEEP=0 STUB_ARGS="$t/args" "$here/fla-run" draft ma "$dwarf" relbrief.md 1 >/dev/null 2>>"$t/err" ); rcd=$?
-[ "$rcd" = 0 ] && grep -q -- '--permission-mode acceptEdits' "$t/args" && ! grep -qE -- '--allowedTools [^ ]*\b(Edit|Write)\b|--allowedTools (.* )?(Edit|Write)( |$)' "$t/args" && ok "draft: acceptEdits, no Edit/Write in allowedTools, relative prompt found" || bad "draft tools/mode or relative prompt (rc=$rcd args=$(cat "$t/args" 2>/dev/null))"
+: > "$t/args"; : > "$t/err"; : > "$t/stdin"
+( cd "$t" && STUB_SLEEP=0 STUB_ARGS="$t/args" STUB_STDIN="$t/stdin" "$here/fla-run" draft ma "$dwarf" relbrief.md 1 >/dev/null 2>>"$t/err" ); rcd=$?
+[ "$rcd" = 0 ] && [ "$(cat "$t/stdin")" = "do it" ] && [ ! -s "$t/err" ] && grep -q -- '--permission-mode acceptEdits' "$t/args" && ! grep -qE -- '--allowedTools [^ ]*\b(Edit|Write)\b|--allowedTools (.* )?(Edit|Write)( |$)' "$t/args" && ok "draft: acceptEdits, no Edit/Write in allowedTools, relative prompt found" || bad "draft tools/mode or relative prompt (rc=$rcd args=$(cat "$t/args" 2>/dev/null))"
 find "$dwarf" -mindepth 1 -delete; rmdir "$dwarf"
 # 9. minutes: only whole numbers from 1, else exit 2
 "$here/fla-run" read ma "$t/work" "$t/brief" 0 >/dev/null 2>&1; [ $? = 2 ] && ok "minutes 0: exit 2" || bad "minutes 0"

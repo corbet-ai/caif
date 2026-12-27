@@ -22,8 +22,8 @@ beside the working directory).
 `caif farm --check-fresh [--max-age-days N] [--json]` reports catalog entries in
 four buckets: `expired` (`expires` before today), `expiring` (`expires` on or
 within 90 days after today), `stale` (`read_on` more than `max-age-days` before
-today, default 90), and `off-list` (`source_url` host is not one of the tracked
-source-list hosts). Each flagged line shows `vendor — what — <reason>`. The
+today, default 90), and `off-list` (JSON: `off_list`; `source_url` host is not one
+of the tracked source-list hosts). Each flagged line shows `vendor — what — <reason>`. The
 command exits `0` when nothing is flagged and `1` when any entry is flagged, so
 CI and scripts can consume it. With `--json` it prints the four buckets as JSON
 arrays of full allowance rows. `--kind` cannot be combined with `--check-fresh`.
@@ -48,9 +48,9 @@ in `colab/jobs/`.
 
 ## Checks and releases
 
-The checks in `.ci/ccid.toml` (`fmt`, `clippy`, `test`) run in CI on every
-push. A release publishes the static musl `caif` binary declared in
-`.ci/release.toml`; the release tag is cut by the lead after landing.
+The checks in `.ci/ccid.toml` (`fmt`, `clippy`, `test`) run in CI on pushes to
+`main` and pull requests. A release is dispatched on `main` and publishes the
+static musl `caif` binary declared in `.ci/release.toml`.
 
 ## Licence
 

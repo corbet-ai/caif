@@ -124,7 +124,9 @@ printf '%s h1 ok\n' "$(date +%s)" >> "$t/state/health"
 POOLRUN_DEMOTE_SECS=600 run t10c --model h1,h2
 [ "$rc" = 0 ] && [ "$(tr '\n' , <"$STUB/calls")" = "h1," ] && ok "an ok after the refusal lifts the demotion" || bad "ok lifts"
 # 10d. runs write their outcome to the health file
-grep -q ' h1 ok$' "$t/state/health" && ok "health file records the outcome" || bad "health file"
+: > "$t/state/health"
+run t10d --model h1
+[ "$rc" = 0 ] && grep -q ' h1 ok$' "$t/state/health" && ok "health file records the outcome" || bad "health file"
 
 # 11. a model whose provider has no free slot (exit 75 with FLA_NOWAIT) is skipped at once; the next model answers; the busy one is not a verdict
 printf '5\n' > "$STUB/b1.busy"; printf 'from b2\n' > "$STUB/b2.out"; printf 'from b1\n' > "$STUB/b1.out"
