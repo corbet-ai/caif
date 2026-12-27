@@ -76,3 +76,45 @@ read_on = "2026-12-20"
     let err = caif::load(&bad_enum).unwrap_err();
     assert!(err.to_string().contains("invalid claim"), "{err}");
 }
+
+#[test]
+fn farm_rejects_impossible_calendar_dates() {
+    let dir = tempfile::tempdir().unwrap();
+    let entry = |expires: &str, read_on: &str| {
+        format!(
+            r#"
+[[allowance]]
+vendor = "Acme"
+url = "https://acme.example"
+what = "model-a"
+limits = "10 RPM"
+claim = "none"
+renewal = "daily"
+expires = "{expires}"
+trains_on_prompts = "unknown"
+kinds = ["text"]
+source_url = "https://example.org/list"
+read_on = "{read_on}"
+"#
+        )
+    };
+
+    let bad_exp = dir.path().join("bad-exp.toml");
+    std::fs::write(&bad_exp, entry("2025-02-29", "2025-02-01")).unwrap();
+    let err = caif::load(&bad_exp).unwrap_err();
+    assert!(err.to_string().contains("invalid expires date"), "{err}");
+
+    let bad_read_day = dir.path().join("bad-read-day.toml");
+    std::fs::write(&bad_read_day, entry("", "2025-04-31")).unwrap();
+    let err = caif::load(&bad_read_day).unwrap_err();
+    assert!(err.to_string().contains("invalid read_on date"), "{err}");
+
+    let bad_read_month = dir.path().join("bad-read-month.toml");
+    std::fs::write(&bad_read_month, entry("", "2025-13-01")).unwrap();
+    let err = caif::load(&bad_read_month).unwrap_err();
+    assert!(err.to_string().contains("invalid read_on date"), "{err}");
+
+    let leap_ok = dir.path().join("leap-ok.toml");
+    std::fs::write(&leap_ok, entry("2024-02-29", "2024-02-29")).unwrap();
+    assert!(caif::load(&leap_ok).is_ok());
+}

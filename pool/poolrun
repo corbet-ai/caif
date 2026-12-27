@@ -49,7 +49,7 @@ start=$(date +%s); deadline=$((start + minutes * 60)); tried=""; used=""; rc=1; 
 trap 'rm -f "$out"' EXIT
 # A refusal is the pool's or the client's error text AS the answer: short, or starting with "API Error". A long report that only mentions
 # "rate limit" (a docs check of a repository about rate limits) is an answer, never a refusal.
-refused() { [ "$(wc -c <"$out")" -lt 800 ] && grep -qiE 'all models exhausted|rate.?limit|rate_limit_exceeded|model_not_found|API Error|overloaded|no_key|cooldown' "$out" && return 0; head -n1 "$out" | grep -qi '^API Error'; }
+refused() { [ "$(wc -c <"$out")" -lt 800 ] && grep -qiE 'all models exhausted|rate.?limit|rate_limit_exceeded|model_not_found|API Error|overloaded|no_key|cooldown|usage limit|too many requests|\b429\b' "$out" && return 0; head -n1 "$out" | grep -qi '^API Error'; }
 # exhausted(): the refusal says the pool or the provider ran dry (as opposed to an unknown model or a transport error); only a short answer counts, like refused()
 exhausted() { [ "$(wc -c <"$out")" -lt 800 ] && grep -qiE 'exhausted|rate.?limit|rate_limit_exceeded|cooldown|usage limit|too many requests|\b429\b' "$out"; }
 # retry_secs(): the soonest reset the refusal names ("Soonest reset ~23h", "Soonest cooldown reset ~87s", "reset ~2m"), in seconds; 0 when none
@@ -91,13 +91,15 @@ while [ "$final" -eq 0 ]; do
 busy=0
 for m in "${list[@]}"; do
   case "$dead" in *",$m,"*) continue ;; esac
-  left=$(( (deadline - $(date +%s)) / 60 )); [ "$left" -ge 1 ] || { rc=3; final=1; break; }
+  rem=$(( deadline - $(date +%s) ))
+  [ "$rem" -ge 1 ] || { rc=3; final=1; break; }
+  left=$(( (rem + 59) / 60 ))
   echo "== $(date -u +%FT%TZ) try $m (${left} min left)" >> "$log"
-  set +e; FLA_NOWAIT=1 timeout --kill-after=60 "$(( deadline - $(date +%s) ))s" "${POOLRUN_FLARUN:-$here/fla-run}" "$role" "$m" "$workdir" "$brief" "$left" >"$out" 2>>"$log"; r=$?; set -e   # --kill-after=60, inner fla-run uses 30: the inner limit kills the worker first, this only guards it
+  set +e; FLA_NOWAIT=1 timeout --kill-after=60 "${rem}s" "${POOLRUN_FLARUN:-$here/fla-run}" "$role" "$m" "$workdir" "$brief" "$left" >"$out" 2>>"$log"; r=$?; set -e   # --kill-after=60, inner fla-run uses 30: the inner limit kills the worker first, this only guards it
   if [ "$r" -eq 75 ]; then busy=$((busy + 1)); echo "== $m: no free slot on its provider" >> "$log"; continue; fi
   case ",$tried," in *",$m,"*) ;; *) tried=${tried:+$tried,}$m; ntried=$((ntried + 1)) ;; esac
   tail -c 2000 "$out" >> "$log"
-  if [ "$r" -eq 0 ] && [ -s "$out" ] && ! refused; then
+  if [ "$r" -eq 0 ] && grep -q '[^[:space:]]' "$out" && ! refused; then
     rc=0; used=$m; note_health "$m" ok; final=1; break
   fi
   dead="$dead$m,"

@@ -111,14 +111,14 @@ pub fn validate(entries: &[Allowance]) -> Result<()> {
                 a.trains_on_prompts
             );
         }
-        if !a.expires.is_empty() && !is_iso_date(&a.expires) {
+        if !a.expires.is_empty() && parse_iso_days(&a.expires).is_none() {
             bail!(
                 "farm allowance #{idx} ({}): invalid expires date {:?}",
                 a.vendor,
                 a.expires
             );
         }
-        if !is_iso_date(&a.read_on) {
+        if parse_iso_days(&a.read_on).is_none() {
             bail!(
                 "farm allowance #{idx} ({}): invalid read_on date {:?}",
                 a.vendor,

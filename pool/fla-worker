@@ -56,14 +56,14 @@ with_trailer() {
 case ${1:-} in
   send)
     n=${2:?usage: fla-worker send <name> <file>}; f=${3:?usage: fla-worker send <name> <file>}
-    tmux has-session -t "fla-$n" 2>/dev/null || { echo "fla-worker: no session fla-$n" >&2; exit 1; }
+    tmux has-session -t "=fla-$n" 2>/dev/null || { echo "fla-worker: no session fla-$n" >&2; exit 1; }
     [ -s "$f" ] || { echo "fla-worker: $f is empty or missing" >&2; exit 1; }
     buf="fla-send-$n-$$"; tf=$(with_trailer "$f")
     tmux load-buffer -b "$buf" "$tf"; rm -f "$tf"
     # bracketed paste keeps newlines inside the one prompt; Enter submits it (queued by Claude Code when the worker is busy)
-    tmux paste-buffer -p -d -b "$buf" -t "fla-$n"
+    tmux paste-buffer -p -d -b "$buf" -t "=fla-$n:"
     sleep 1
-    tmux send-keys -t "fla-$n" Enter
+    tmux send-keys -t "=fla-$n:" Enter
     echo "fla-worker: sent $(wc -c < "$f") bytes to fla-$n"
     exit 0 ;;
   wait)
@@ -71,16 +71,17 @@ case ${1:-} in
     n=${2:?usage: fla-worker wait <name> <result-file> [seconds]}; rf=${3:?usage: fla-worker wait <name> <result-file> [seconds]}; t=${4:-1800}
     end=$(( $(date +%s) + t ))
     while [ ! -s "$rf" ]; do
-      tmux has-session -t "fla-$n" 2>/dev/null || { echo "fla-worker: session fla-$n is gone and $rf was not written" >&2; exit 1; }
+      tmux has-session -t "=fla-$n" 2>/dev/null || { echo "fla-worker: session fla-$n is gone and $rf was not written" >&2; exit 1; }
       [ "$(date +%s)" -lt "$end" ] || { echo "fla-worker: timeout, no $rf after ${t}s" >&2; exit 2; }
       sleep 5
     done
     echo "fla-worker: $rf written"; exit 0 ;;
   tail)
-    n=${2:?usage: fla-worker tail <name> [lines]}; tmux capture-pane -t "fla-$n" -p -S -200 | grep -v '^$' | tail -"${3:-40}"; exit 0 ;;
+    n=${2:?usage: fla-worker tail <name> [lines]}; tmux capture-pane -t "=fla-$n:" -p -S -200 | grep -v '^$' | tail -"${3:-40}"; exit 0 ;;
   kill)
     n=${2:?usage: fla-worker kill <name>}
-    tmux kill-session -t "fla-$n" && echo "fla-worker: closed fla-$n"
+    tmux kill-session -t "=fla-$n"
+    echo "fla-worker: closed fla-$n"
     exit 0 ;;
 esac
 name=${1:?usage: fla-worker <name> [workdir] [model] [--prompt-file FILE]}
@@ -114,19 +115,27 @@ unset token
 # one gets its working directory (and git root) answered in ~/.claude.json before it starts.
 keys=("$(realpath "$dir")")
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || true); [ -z "$root" ] || keys+=("$(realpath "$root")")
-state=$HOME/.claude.json; [ -e "$state" ] || { echo '{}' > "$state"; chmod 600 "$state"; }
-new=$(jq --argjson keys "$(printf '%s\n' "${keys[@]}" | jq -R . | jq -s .)" 'reduce $keys[] as $k (.;
-  .projects[$k] += {hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: true, hasClaudeMdExternalIncludesWarningShown: true})' "$state") \
-  || new=""
-if [ -n "$new" ] && [ "$new" != "$(jq . "$state")" ]; then
-  printf '%s\n' "$new" > "$state.fla.tmp" && chmod 600 "$state.fla.tmp" && mv "$state.fla.tmp" "$state"
-fi
+state=$HOME/.claude.json
+(
+  umask 077
+  exec 9>"$state.fla.lock"
+  flock 9
+  [ -e "$state" ] || printf '{}\n' > "$state"
+  new=$(jq --argjson keys "$(printf '%s\n' "${keys[@]}" | jq -R . | jq -s .)" 'reduce $keys[] as $k (.;
+    .projects[$k] += {hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: true, hasClaudeMdExternalIncludesWarningShown: true})' "$state") \
+    || new=""
+  if [ -n "$new" ] && [ "$new" != "$(jq . "$state")" ]; then
+    tmp=$(mktemp "$state.fla.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    printf '%s\n' "$new" > "$tmp" && chmod 600 "$tmp" && mv "$tmp" "$state"
+  fi
+)
 session="fla-$name"
 # If the endpoint's certificate comes from a private CA, Claude Code is Node-based and
 # only trusts it through NODE_EXTRA_CA_CERTS, so pass it into the session when it is set.
 ca=(); [ -z "${NODE_EXTRA_CA_CERTS:-}" ] || ca=(-e "NODE_EXTRA_CA_CERTS=$NODE_EXTRA_CA_CERTS")
 # The variables the credentials came from do not reach the tmux session.
-unset CLAUDE_FLA_EMAIL CLAUDE_FLA_PASSWORD CLAUDE_FLA_EMAIL_COMMAND CLAUDE_FLA_PASSWORD_COMMAND
+unset CLAUDE_FLA_EMAIL CLAUDE_FLA_PASSWORD CLAUDE_FLA_EMAIL_COMMAND CLAUDE_FLA_PASSWORD_COMMAND ANTHROPIC_API_KEY
 # The whole command goes to tmux on standard input: arguments of the call that starts the tmux server stay readable in
 # the process list as long as the server lives, and one of them is the key.
 q() { local v; for v in "$@"; do printf " '%s'" "${v//\'/\'\\\'\'}"; done; }
@@ -137,7 +146,7 @@ q() { local v; for v in "$@"; do printf " '%s'" "${v//\'/\'\\\'\'}"; done; }
     -e "ANTHROPIC_MODEL=$model" -e "ANTHROPIC_DEFAULT_HAIKU_MODEL=$model" \
     -e "ANTHROPIC_DEFAULT_SONNET_MODEL=$model" -e "ANTHROPIC_DEFAULT_OPUS_MODEL=$model" \
     -e CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
-    "claude --strict-mcp-config --settings '{\"env\":{\"CKG_PROFILE\":\"free-provider\"}}' --permission-mode bypassPermissions${promptfile:+ \"\$(cat $(printf '%q' "$promptfile"))\"}"
+    "env -u ANTHROPIC_API_KEY claude --strict-mcp-config --settings '{\"env\":{\"CKG_PROFILE\":\"free-provider\"}}' --permission-mode bypassPermissions${promptfile:+ \"\$(cat $(printf '%q' "$promptfile"))\"}"
   printf '\n'
 } | tmux start-server \; source-file - || die "tmux did not start the session" 1
 tmux has-session -t "=$session" 2>/dev/null || die "the session $session ended at once" 1

@@ -139,4 +139,20 @@ printf '1\n' > "$STUB/d9.busy"; printf 'API Error: 429 all models exhausted\n' >
 run t11c --model d8,d9
 [ "$rc" = 4 ] && [ "$(tr '\n' , <"$STUB/calls")" = "d8,d9,d9," ] && ok "exhausted model asked once; busy one retried; then exit 4" || bad "exhausted + busy (rc=$rc calls=$(tr '\n' , <"$STUB/calls"))"
 
+# 12. refused() matches 429 / usage limit / too many requests; whitespace-only output is treated as empty
+printf '429 Too Many Requests\n' > "$STUB/r429.out"
+printf 'Usage limit reached\n' > "$STUB/rul.out"
+printf '   \n\t\n' > "$STUB/rws.out"
+printf 'real report\n' > "$STUB/rok.out"
+run t12a --model r429,rul,rws,rok
+[ "$rc" = 0 ] && [ "$(cat "$t/stdout")" = "real report" ] && [ "$(tr '\n' , <"$STUB/calls")" = "r429,rul,rws,rok," ] && ok "429, usage limit, and whitespace-only output are skipped" || bad "refusal/whitespace skip (rc=$rc calls=$(tr '\n' , <"$STUB/calls") out=$(cat "$t/stdout"))"
+run t12b --model r429,rul
+[ "$rc" = 4 ] && [ ! -s "$t/stdout" ] && ok "429 and usage limit count as exhausted (exit 4)" || bad "429/usage limit exhausted (rc=$rc)"
+
+# 13. sub-minute remainder with --minutes 1 still tries the next model
+printf 'API Error: 429 all models exhausted\n' > "$STUB/ff1.out"; printf '1\n' > "$STUB/ff1.sleep"
+printf 'second worked\n' > "$STUB/ff2.out"
+run t13 --minutes 1 --model ff1,ff2
+[ "$rc" = 0 ] && [ "$(cat "$t/stdout")" = "second worked" ] && [ "$(tr '\n' , <"$STUB/calls")" = "ff1,ff2," ] && ok "sub-minute remainder still tries the next model" || bad "sub-minute remainder (rc=$rc calls=$(tr '\n' , <"$STUB/calls"))"
+
 [ "$fail" = 0 ] && echo "poolrun.test: all passed" || { echo "poolrun.test: FAILED"; exit 1; }

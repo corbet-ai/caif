@@ -37,3 +37,8 @@ only the catalog and never contacts the network.
 The checks in `.ci/ccid.toml` (`fmt`, `clippy`, `test`) run in CI on every
 push. A release publishes the static musl `caif` binary declared in
 `.ci/release.toml`; the release tag is cut by the lead after landing.
+
+## Licence
+
+LGPL-3.0-only WITH LGPL-3.0-linking-exception. See `LICENSE` and
+`LICENSES/`.
