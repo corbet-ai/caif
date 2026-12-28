@@ -759,13 +759,17 @@ fn orphan_from_failed_request_released_others_kept() {
     assert_eq!(h.live(), before, "{stdout}");
 }
 
+/// Far below the 600 s the fake command would sleep if it were not stopped, and far above a slow
+/// disk: the journal is written through to the disk before a booking, which can take many seconds.
+const STOPPED_WITHIN: Duration = Duration::from_secs(300);
+
 #[test]
 fn time_limit_during_exec_releases() {
     let h = Harness::new(DUMMY_JOB);
     let start = Instant::now();
-    let out = h.run_go("go with a short exec limit", "0.05", &[], &[("FAKE_EXEC_SLEEP", "60")]);
+    let out = h.run_go("go with a short exec limit", "0.05", &[], &[("FAKE_EXEC_SLEEP", "600")]);
     assert_eq!(out.status.code(), Some(124), "{}", text(&out).0);
-    assert!(start.elapsed() < Duration::from_secs(45));
+    assert!(start.elapsed() < STOPPED_WITHIN);
     assert_eq!(h.live(), "");
 }
 
@@ -777,10 +781,10 @@ fn time_limit_during_request_releases() {
         "go with a short request limit",
         "0.05",
         &[],
-        &[("FAKE_NEW_SLEEP", "60")],
+        &[("FAKE_NEW_SLEEP", "600")],
     );
     assert_eq!(out.status.code(), Some(124), "{}", text(&out).0);
-    assert!(start.elapsed() < Duration::from_secs(45));
+    assert!(start.elapsed() < STOPPED_WITHIN);
     assert_eq!(h.live(), "");
 }
 
