@@ -1,0 +1,5 @@
+# Read by `uv pip compile` in this folder: the list is resolved for the Colab machine, wherever it is made.
+[pip]
+python-version = "3.12"
+python-platform = "x86_64-manylinux_2_35"
+generate-hashes = true
